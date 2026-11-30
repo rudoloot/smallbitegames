@@ -57,6 +57,7 @@
     '개인정보 선택':'Privacy choices',
     '개인정보처리방침':'Privacy policy','문의하기':'Contact support',
     '광고 보고 힌트 1개 받기':'Watch an ad to get one hint',
+    '퍼즐을 하나 풀면 광고를 보고 힌트를 받을 수 있어요.':'Solve one puzzle to unlock hints from ads.',
     '지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.':'An ad is unavailable right now. Please try again later.',
     '힌트를 저장할 수 없어요. 저장 공간을 확인해 주세요.':'Hints could not be saved. Please check your available storage.',
     '사용할 수 있는 힌트가 없어요.':'No hint can be used right now.',

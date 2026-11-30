@@ -145,14 +145,14 @@ button.wordmark{cursor:pointer}
 .game-help .help-rule-image{margin:10px 0 0}
 .game-help .help-rule-image img{display:block;max-width:100%;height:auto;margin:0 auto}
 .game-help .help-rule-image figcaption{margin-top:6px;font-size:12px;line-height:1.6;color:#62715d}
-</style><link rel="stylesheet" href="manual/game-manual.css?v=3179f1734d44"></head>
+</style><link rel="stylesheet" href="manual/game-manual.css?v=57c552e2b3b6"></head>
 <body data-presentation="color"><main class="tutorial-app"><header class="header"></header>
 <div class="lesson-heading"><span>5×5 튜토리얼</span><button id="restart">다시 배우기</button></div>
 <section id="tutorial-board" class="board stack-board" aria-label="5행 5열 분홍 하트 퍼즐"></section>
 <p id="picture-name" class="picture-name" aria-live="polite" hidden></p>
 <div class="lesson-dock"><div class="tutorial-gamepad"><div id="tutorial-dpad" class="dpad" role="group" tabindex="0" aria-label="칸 이동 십자키"></div><div class="tutorial-tools" aria-label="높이 입력"><button id="tutorial-undo" aria-label="되돌리기">↶ undo</button><button data-tool="erase" aria-label="지우개">지우개</button><button data-tool="0" aria-label="0 흰색"><strong>×</strong></button><button data-tool="1" aria-label="1 연한 분홍"><strong>1</strong></button><button data-tool="2" aria-label="2 분홍"><strong>2</strong></button><button data-tool="3" aria-label="3 진한 분홍"><strong>3</strong></button></div></div>
 <aside class="speech-bubble" aria-label="튜토리얼 안내"><div class="speech-copy" aria-live="polite" aria-atomic="true"><span id="step-count"></span><h2 id="step-title"></h2><p id="step-text"></p><div id="step-example" class="step-example" hidden></div><p id="step-note"></p></div><div class="step-actions"><button id="previous">이전</button><button id="next">다음 →</button></div></aside></div>
-</main><script src="capacitor-core.js?v=3179f1734d44"></script><script src="native-runtime.js?v=3179f1734d44"></script><script src="puzzle-palette.js?v=3179f1734d44"></script><script src="progress-preview.js?v=3179f1734d44"></script><script src="manual/game-manual.js?v=3179f1734d44"></script><script src="subject-names-en.js?v=3179f1734d44"></script><script>StackRuntime.ready.catch(()=>{}).then(()=>{/* Shared Korean/English UI. Original text is retained when a rendered node is translated. */
+</main><script src="capacitor-core.js?v=57c552e2b3b6"></script><script src="native-runtime.js?v=57c552e2b3b6"></script><script src="puzzle-palette.js?v=57c552e2b3b6"></script><script src="progress-preview.js?v=57c552e2b3b6"></script><script src="manual/game-manual.js?v=57c552e2b3b6"></script><script src="subject-names-en.js?v=57c552e2b3b6"></script><script>StackRuntime.ready.catch(()=>{}).then(()=>{/* Shared Korean/English UI. Original text is retained when a rendered node is translated. */
 (() => {
   const messages=new Map(Object.entries({
     "노노그램 스택은 빈칸에 숫자를 넣어 숨은 그림을 완성하는 퍼즐이에요.":"Nonogram Stack is a puzzle where you fill blank cells with numbers to reveal a hidden picture.",
@@ -211,6 +211,7 @@ button.wordmark{cursor:pointer}
     '개인정보 선택':'Privacy choices',
     '개인정보처리방침':'Privacy policy','문의하기':'Contact support',
     '광고 보고 힌트 1개 받기':'Watch an ad to get one hint',
+    '퍼즐을 하나 풀면 광고를 보고 힌트를 받을 수 있어요.':'Solve one puzzle to unlock hints from ads.',
     '지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.':'An ad is unavailable right now. Please try again later.',
     '힌트를 저장할 수 없어요. 저장 공간을 확인해 주세요.':'Hints could not be saved. Please check your available storage.',
     '사용할 수 있는 힌트가 없어요.':'No hint can be used right now.',
@@ -410,7 +411,8 @@ button.wordmark{cursor:pointer}
       if(!buffer||!enabled||ticket!==epoch||document.hidden||Date.now()-now>180||audio.state!=='running')return;
       try{
         if(voices.size>=4){const oldest=voices.values().next().value;oldest.stop();voices.delete(oldest);}
-        const source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
+        const source=audio.createBufferSource();source.buffer=buffer;
+        source.connect(audio.destination);
         source.onended=()=>{voices.delete(source);source.disconnect();};
         voices.add(source);source.start();
       }catch{/* Audio must never prevent puzzle input. */}
@@ -517,6 +519,26 @@ button.wordmark{cursor:pointer}
   }
   document.getElementById('settings').onclick=()=>dialog.showModal();
   if(window.StackRuntime?.isNative){
+    if(isMenu){
+      const sync=document.createElement('button'),status=document.createElement('p');
+      status.setAttribute('role','status');
+      const refresh=()=>{
+        const en=window.StackI18n?.language==='en';
+        sync.textContent=en?'Sync with Google Play Games':'Google Play 게임즈로 진행 기록 동기화';
+        const messages={
+          disconnected:['연결하면 이 기기의 퍼즐 기록을 계정에 저장해요.','Connect to save this device’s puzzle progress to your account.'],
+          saved:['진행 기록을 동기화했어요.','Puzzle progress synced.'],
+          retry:['동기화하지 못했어요. 연결을 확인하고 다시 시도해 주세요.','Sync unavailable. Check your connection and try again.'],
+          otherAccount:['이 기기의 기록을 처음 연결한 Play 게임즈 계정을 선택해 주세요.','Select the Play Games account originally linked to this device’s progress.'],
+          unconfigured:['이 빌드에서는 계정 저장을 사용할 수 없어요.','Account saves are unavailable in this build.']
+        };
+        status.textContent=(messages[StackRuntime.cloudState]||messages.disconnected)[en?1:0];
+      };
+      sync.onclick=async()=>{sync.disabled=true;try{await StackRuntime.syncProgress(true);}finally{sync.disabled=false;refresh();}};
+      dialog.querySelector('.settings-actions').append(sync,status);
+      window.addEventListener('stack-cloud-change',refresh);
+      window.addEventListener('stack-language-change',refresh);refresh();
+    }
     const privacy=document.createElement('button');privacy.textContent='개인정보 선택';privacy.hidden=!StackRuntime.privacyOptionsRequired;
     privacy.onclick=()=>{dialog.close();StackRuntime.privacyChoices().catch(()=>{});};dialog.querySelector('.settings-actions').append(privacy);
     const policy=document.createElement('a');policy.textContent='개인정보처리방침';policy.hidden=true;policy.target='_blank';policy.rel='noopener noreferrer';dialog.querySelector('.settings-actions').append(policy);
@@ -749,4 +771,4 @@ const TUTORIAL={"cells":[0,1,0,1,0,1,1,1,1,1,2,2,2,2,2,0,3,3,3,0,0,0,3,0,0],"ste
     apply:button=>{if(button.id==='tutorial-undo'){const cursor=selected;undoTutorial();selected=cursor;render();return;}selected??=0;$('tutorial-board').querySelector(`[data-index="${selected}"]`).click();}
   });
 })();
-});</script><script src="site-integration.js?v=f8b50f6e9204" defer></script></body></html>
+});</script><script src="site-integration.js?v=b0e9cb606e01" defer></script></body></html>

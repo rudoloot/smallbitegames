@@ -75,7 +75,11 @@
  };
  document.getElementById('hint-acquire').onclick=async event=>{
   const button=event.currentTarget;button.disabled=true;feedback.textContent='';
-  try{const result=await window.StackRuntime?.ads.acquireHint();refresh();feedback.textContent=result?.earned?'힌트 1개를 받았어요.':'지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.';}
+  try{
+   const result=await window.StackRuntime?.ads.acquireHint();refresh();
+   if(result?.reason==='first-puzzle')feedback.textContent='퍼즐을 하나 풀면 광고를 보고 힌트를 받을 수 있어요.';
+   else feedback.textContent=result?.earned?'힌트 1개를 받았어요.':'지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.';
+  }
   catch{feedback.textContent='지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.';}
   finally{button.disabled=false;}
  };

@@ -289,27 +289,27 @@
       "statusKey": "nonogram-stack-approved-status-0871-04c6e66e730e802a",
       "data": "pack-data/mono-game-0871.json",
       "legacyPath": "monochrome-0871.html",
-      "next": "game.html?puzzle=monochrome-0876",
+      "next": "game.html?puzzle=monochrome-0882",
       "nextLabel": "다음 문제 풀기"
     },
     {
-      "id": "monochrome-0876",
+      "id": "monochrome-0882",
       "mode": "monochrome",
-      "subject": "만자",
+      "subject": "소용돌이",
       "categoryId": "08",
       "colorPalette": [
-        "#fcfaf2",
-        "#ebd7a2",
-        "#d2a32d",
-        "#5d4814"
+        "#f3f7fc",
+        "#a7c7e7",
+        "#3780c8",
+        "#183858"
       ],
-      "colorFamily": "gold",
+      "colorFamily": "blue",
       "number": 14,
       "size": 5,
-      "storageKey": "nonogram-stack-approved-v1-0876-dc5d2e4e14987f95",
-      "statusKey": "nonogram-stack-approved-status-0876-dc5d2e4e14987f95",
-      "data": "pack-data/mono-game-0876.json",
-      "legacyPath": "monochrome-0876.html",
+      "storageKey": "nonogram-stack-approved-v1-0882-7956bea4e7733c7e",
+      "statusKey": "nonogram-stack-approved-status-0882-7956bea4e7733c7e",
+      "data": "pack-data/mono-game-0882.json",
+      "legacyPath": "monochrome-0882.html",
       "next": "game.html?puzzle=monochrome-0887",
       "nextLabel": "다음 문제 풀기"
     },
@@ -457,27 +457,6 @@
       "statusKey": "nonogram-stack-approved-status-0106-0ea8cae1c84bd058",
       "data": "pack-data/mono-game-0106.json",
       "legacyPath": "monochrome-0106.html",
-      "next": "game.html?puzzle=monochrome-0929",
-      "nextLabel": "다음 문제 풀기"
-    },
-    {
-      "id": "monochrome-0929",
-      "mode": "monochrome",
-      "subject": "아코디언",
-      "categoryId": "09",
-      "colorPalette": [
-        "#fcf3f3",
-        "#eaa6a4",
-        "#d0352f",
-        "#5b1715"
-      ],
-      "colorFamily": "red",
-      "number": 22,
-      "size": 15,
-      "storageKey": "nonogram-stack-approved-v1-0929-8dfb2ad27d0bbcea",
-      "statusKey": "nonogram-stack-approved-status-0929-8dfb2ad27d0bbcea",
-      "data": "pack-data/mono-game-0929.json",
-      "legacyPath": "monochrome-0929.html",
       "next": "game.html?puzzle=monochrome-1106",
       "nextLabel": "다음 문제 풀기"
     },
@@ -493,7 +472,7 @@
         "#533c1d"
       ],
       "colorFamily": "wood",
-      "number": 23,
+      "number": 22,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-1106-55b59ad91e8ac7c7",
       "statusKey": "nonogram-stack-approved-status-1106-55b59ad91e8ac7c7",
@@ -514,7 +493,7 @@
         "#65530b"
       ],
       "colorFamily": "yellow",
-      "number": 24,
+      "number": 23,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-0606-ad35406339bf1478",
       "statusKey": "nonogram-stack-approved-status-0606-ad35406339bf1478",
@@ -535,7 +514,7 @@
         "#224e27"
       ],
       "colorFamily": "green",
-      "number": 25,
+      "number": 24,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-0401-a9bb25bd4ffaa27c",
       "statusKey": "nonogram-stack-approved-status-0401-a9bb25bd4ffaa27c",
@@ -556,7 +535,7 @@
         "#31383f"
       ],
       "colorFamily": "steel",
-      "number": 26,
+      "number": 25,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-1427-a2e5b60cc988ae95",
       "statusKey": "nonogram-stack-approved-status-1427-a2e5b60cc988ae95",
@@ -577,7 +556,7 @@
         "#65530b"
       ],
       "colorFamily": "yellow",
-      "number": 27,
+      "number": 26,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-0205-e4aae4f25f31dc5b",
       "statusKey": "nonogram-stack-approved-status-0205-e4aae4f25f31dc5b",
@@ -598,7 +577,7 @@
         "#65530b"
       ],
       "colorFamily": "yellow",
-      "number": 28,
+      "number": 27,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-1707-f1c6ffd5c678985d",
       "statusKey": "nonogram-stack-approved-status-1707-f1c6ffd5c678985d",
@@ -619,7 +598,7 @@
         "#224e27"
       ],
       "colorFamily": "green",
-      "number": 29,
+      "number": 28,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-0521-7445283e5bb9b09e",
       "statusKey": "nonogram-stack-approved-status-0521-7445283e5bb9b09e",
@@ -640,12 +619,54 @@
         "#5d4814"
       ],
       "colorFamily": "gold",
-      "number": 30,
+      "number": 29,
       "size": 10,
       "storageKey": "nonogram-stack-approved-v1-0112-04bdf6b62cd3cb26",
       "statusKey": "nonogram-stack-approved-status-0112-04bdf6b62cd3cb26",
       "data": "pack-data/mono-game-0112.json",
       "legacyPath": "monochrome-0112.html",
+      "next": "game.html?puzzle=monochrome-0219",
+      "nextLabel": "다음 문제 풀기"
+    },
+    {
+      "id": "monochrome-0219",
+      "mode": "monochrome",
+      "subject": "사슴벌레",
+      "categoryId": "02",
+      "colorPalette": [
+        "#faf7f5",
+        "#dbc6b3",
+        "#ac7d53",
+        "#4c3724"
+      ],
+      "colorFamily": "brown",
+      "number": 30,
+      "size": 10,
+      "storageKey": "nonogram-stack-approved-v1-0219-97ce8ccca0603f97",
+      "statusKey": "nonogram-stack-approved-status-0219-97ce8ccca0603f97",
+      "data": "pack-data/mono-game-0219.json",
+      "legacyPath": "monochrome-0219.html",
+      "next": "game.html?puzzle=monochrome-0929",
+      "nextLabel": "다음 문제 풀기"
+    },
+    {
+      "id": "monochrome-0929",
+      "mode": "monochrome",
+      "subject": "아코디언",
+      "categoryId": "09",
+      "colorPalette": [
+        "#fcf3f3",
+        "#eaa6a4",
+        "#d0352f",
+        "#5b1715"
+      ],
+      "colorFamily": "red",
+      "number": 31,
+      "size": 15,
+      "storageKey": "nonogram-stack-approved-v1-0929-8dfb2ad27d0bbcea",
+      "statusKey": "nonogram-stack-approved-status-0929-8dfb2ad27d0bbcea",
+      "data": "pack-data/mono-game-0929.json",
+      "legacyPath": "monochrome-0929.html",
       "next": "game.html?puzzle=monochrome-1218",
       "nextLabel": "다음 문제 풀기"
     },
@@ -661,7 +682,7 @@
         "#3d3a34"
       ],
       "colorFamily": "ivory",
-      "number": 31,
+      "number": 32,
       "size": 15,
       "storageKey": "nonogram-stack-approved-v1-1218-e89cd1073801ef27",
       "statusKey": "nonogram-stack-approved-status-1218-e89cd1073801ef27",
@@ -682,33 +703,12 @@
         "#3f2050"
       ],
       "colorFamily": "purple",
-      "number": 32,
+      "number": 33,
       "size": 15,
       "storageKey": "nonogram-stack-approved-v1-1519-91b8a57a7624adc1",
       "statusKey": "nonogram-stack-approved-status-1519-91b8a57a7624adc1",
       "data": "pack-data/mono-game-1519.json",
       "legacyPath": "monochrome-1519.html",
-      "next": "game.html?puzzle=monochrome-0219",
-      "nextLabel": "다음 문제 풀기"
-    },
-    {
-      "id": "monochrome-0219",
-      "mode": "monochrome",
-      "subject": "사슴벌레",
-      "categoryId": "02",
-      "colorPalette": [
-        "#faf7f5",
-        "#dbc6b3",
-        "#ac7d53",
-        "#4c3724"
-      ],
-      "colorFamily": "brown",
-      "number": 33,
-      "size": 10,
-      "storageKey": "nonogram-stack-approved-v1-0219-97ce8ccca0603f97",
-      "statusKey": "nonogram-stack-approved-status-0219-97ce8ccca0603f97",
-      "data": "pack-data/mono-game-0219.json",
-      "legacyPath": "monochrome-0219.html",
       "next": "game.html?puzzle=monochrome-1623",
       "nextLabel": "다음 문제 풀기"
     },

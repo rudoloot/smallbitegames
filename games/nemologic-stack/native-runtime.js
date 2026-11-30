@@ -4,6 +4,38 @@
  const cap=window.capacitorExports?.Capacitor,native=!!cap?.isNativePlatform(),plugin=native?window.capacitorExports.registerPlugin('StackNative'):null;
  const pending=new Map(),cache=new Map(),mirrors=new Map(),immediateFailures=new Set();let active=null,hydrating=true,browserDB=null,adsReady=null,rewardWork=null,navigation=null;
  const allowed=key=>/^(nonogram-stack-|rgb-stack-|nemologic-)/.test(key);
+ const firstSolveKey='nonogram-stack-first-puzzle-solved';
+ function rememberCompletion(key,value){
+  if(!native||cache.get(firstSolveKey)==='1'||!key.startsWith('nonogram-stack-approved-status-'))return;
+  let status;
+  try{status=JSON.parse(value);}catch{return;}
+  if(status?.complete===true)storage.setItem(firstSolveKey,'1');
+ }
+ const cloudPlugin=native?window.capacitorExports.registerPlugin('PlayProgress'):null;
+ let cloudWork=null,cloudTimer=0,cloudState='disconnected';
+ function scheduleProgressSync(){
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(()=>syncProgress(false),5000);
+ }
+ async function syncProgress(interactive){
+  if(!cloudPlugin)return;
+  if(cloudWork){await cloudWork;if(!interactive)return;}
+  cloudWork=(async()=>{
+   try{
+    await ready;await flush();
+    const result=await cloudPlugin.sync({interactive});
+    // Apply restored boards on the collection screen, before a puzzle is opened.
+    if(!navigation&&document.getElementById('monochrome-games')&&result.values){
+     for(const [key,value] of Object.entries(result.values))storage.setItem(key,value);
+     await flush();
+     if(Object.keys(result.values).length)window.dispatchEvent(new Event('stack-storage-change'));
+    }
+    cloudState=result.state;
+   }catch{cloudState='retry';}
+   window.dispatchEvent(new Event('stack-cloud-change'));
+  })();
+  try{await cloudWork;}finally{cloudWork=null;}
+ }
  function localValue(key){try{return localStorage.getItem(key);}catch{return null;}}
  function notice(){
   if(!document.body)return;
@@ -56,8 +88,10 @@
   if(failure&&(!allowed(key)||!native&&!browserDB)){immediateFailures.add(key);notice();throw failure;}
   if(allowed(key)){
    cache.set(key,value);mirrors.set(key,localValue(key));immediateFailures.delete(key);
+   if(native&&key.startsWith('nonogram-stack-approved-status-')&&!document.getElementById('monochrome-games'))scheduleProgressSync();
    if(native||browserDB){pending.set(key,value);if(!hydrating)queueMicrotask(()=>flush().catch(()=>{}));}
    else clearNotice();
+   rememberCompletion(key,value);
   }
  }};
  const ready=(async()=>{
@@ -76,6 +110,9 @@
    const backedUp=new Map(records.map(row=>[row.key,row]));
    for(const [key,value]of cache){const row=backedUp.get(key);if(!row||row.value!==value||row.localValue!==mirrors.get(key))pending.set(key,value);}
   }catch{/* Preserve the legacy localStorage path if IndexedDB is unavailable. */}}
+  if(native&&cache.get(firstSolveKey)!=='1'){
+   for(const [key,value] of cache){rememberCompletion(key,value);if(cache.get(firstSolveKey)==='1')break;}
+  }
   hydrating=false;await flush();
  })();
  async function drainRewards(){
@@ -92,12 +129,28 @@
  const ads={
   async acquireHint(){
    if(!native)return {earned:false,reason:'unavailable'};
+   await ready;
+   if(cache.get(firstSolveKey)!=='1')return {earned:false,reason:'first-puzzle'};
    await initializeAds();window.stopStackControls?.();window.finishStroke?.();
    const result=await plugin.showRewarded();await drainRewards();return result;
   },
   async refresh(){if(native){await drainRewards();await initializeAds();}}
  };
- const runtime={isNative:native,ready,flush,ads,recoverRewards:drainRewards,reportStorageFailure:notice,privacyOptionsRequired:false,
+ let reviewAtCompletion;
+ function requestCompletionReview(){
+  if(!native||reviewAtCompletion)return;
+  let solved=0;
+  for(const [key,value] of cache){
+   if(!key.startsWith('nonogram-stack-approved-status-'))continue;
+   try{if(JSON.parse(value)?.complete===true)solved++;}catch{continue;}
+   if(solved>=25){
+    reviewAtCompletion=plugin.requestPuzzleReview().then(result=>result.requested).catch(()=>false);
+    return;
+   }
+  }
+ }
+ const runtime={isNative:native,ready,flush,ads,requestCompletionReview,recoverRewards:drainRewards,reportStorageFailure:notice,privacyOptionsRequired:false,
+  syncProgress,get cloudState(){return cloudState;},
   collectionUrl(){const mode=document.body?.dataset?.presentation||document.body?.dataset?.mode||'color',id=window.StackPuzzle?.id;return 'collection.html'+(id?'?puzzle='+encodeURIComponent(id):'')+'#'+mode;},
   async exit(){
    try{await ready;window.stopStackControls?.();window.finishStroke?.();await flush();if(native)await plugin.exitApp();else{window.close();if(!window.closed){let text=document.getElementById('browser-exit-note');if(!text){text=document.createElement('p');text.id='browser-exit-note';text.className='storage-notice';text.setAttribute('role','status');document.body.append(text);}text.textContent='브라우저 탭을 닫아 나갈 수 있어요.';}}}
@@ -107,7 +160,8 @@
   async navigate(url,startingPuzzle=false){
    if(navigation)return navigation;
    navigation=(async()=>{await ready;await flush();
-    if(native&&startingPuzzle){try{await plugin.showInterstitial();}catch{/* Continue to the puzzle when no ad can be shown. */}}
+    const requestedReview=await reviewAtCompletion;
+    if(native&&startingPuzzle&&!requestedReview&&cache.get(firstSolveKey)==='1'){try{await plugin.showInterstitial();}catch{/* Continue to the puzzle when no ad can be shown. */}}
     await flush();location.href=url;
    })();
    try{await navigation;}finally{navigation=null;}
@@ -115,6 +169,11 @@
   handleBack(){const dialog=document.querySelector('dialog[open]');if(dialog){dialog.close();return true;}if(window.closeStackPageOverview?.())return true;if(window.stackHintSelecting){window.cancelStackHintSelection();return true;}if(window.StackPuzzle||document.querySelector('.tutorial-app')){runtime.navigate(runtime.collectionUrl()).catch(notice);return true;}if(native){runtime.exit().catch(()=>{});return true;}return false;}
  };
  window.StackStorage=storage;window.StackRuntime=runtime;
+ if(native){
+  ready.then(()=>syncProgress(false)).catch(()=>{});
+  window.addEventListener('online',()=>syncProgress(false));
+  document.addEventListener('visibilitychange',()=>{if(cloudTimer||!document.hidden){clearTimeout(cloudTimer);cloudTimer=0;syncProgress(false);}});
+ }
  document.addEventListener('click',event=>{
   const link=event.target.closest('a[href]');if(!native&&!browserDB||!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||link.target||link.hasAttribute('download'))return;
   const url=new URL(link.href,location.href);if(url.origin!==location.origin)return;

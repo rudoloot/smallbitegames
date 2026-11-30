@@ -1,0 +1,126 @@
+{
+  "id": "0882",
+  "title": "흑백 문제 014",
+  "width": 5,
+  "height": 5,
+  "channels": 1,
+  "maxStack": 3,
+  "paletteSize": 4,
+  "levels": [
+    0,
+    0.3333333333333333,
+    0.6666666666666666,
+    1
+  ],
+  "rule": "height-runs-max",
+  "omitAllZeros": true,
+  "givens": [],
+  "cells": [
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "storageKey": "nonogram-stack-approved-v1-0882-7956bea4e7733c7e",
+  "clueCountLimit": 12,
+  "adjustment": {
+    "targetEmptyPercent": 0
+  },
+  "source": {
+    "kind": "human-approved-handoff",
+    "subject": "소용돌이",
+    "categoryId": "08",
+    "category": "놀이+게임",
+    "rank": 82,
+    "versionId": "20173084-daf6-424f-a126-d2cd4a8d4fb4",
+    "imageSha256": "7956bea4e7733c7e670ddb1ace3f5168b8885ff989eb907d1ae474f17c91e7a4",
+    "folder": "art-handoff/releases/6cf092990dec2b5ccee85b61ec5d8a916067ba8fa717c7b0edb58196b6656d39/approved/0882",
+    "approvedAt": "2026-11-22T08:55:11.169Z",
+    "artHandoff": {
+      "root": "art-handoff",
+      "schemaVersion": 1,
+      "releaseId": "6cf092990dec2b5ccee85b61ec5d8a916067ba8fa717c7b0edb58196b6656d39",
+      "manifest": "releases/6cf092990dec2b5ccee85b61ec5d8a916067ba8fa717c7b0edb58196b6656d39/manifest.json",
+      "manifestSha256": "b334042eedb4a1580865368f007f73adf9ff2378868414e3f2efd34e62010a6e"
+    },
+    "colorPalette": [
+      "#f3f7fc",
+      "#a7c7e7",
+      "#3780c8",
+      "#183858"
+    ],
+    "colorFamily": "blue"
+  },
+  "omitOuterZeros": true
+}

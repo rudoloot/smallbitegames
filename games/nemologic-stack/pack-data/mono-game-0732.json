@@ -330,14 +330,14 @@
     "rank": 32,
     "versionId": "d6b18910-7846-4981-9d06-daaf745bc01b",
     "imageSha256": "0c10f99f140b8aadedad3e39ba3452a93cc9e1de127b5ccb5288952deeda8c20",
-    "folder": "art-handoff/releases/8591f27d5d73625de2d7aa9be8c68ce675988616a92b5f90a71750098d0299a7/approved/0732",
+    "folder": "art-handoff/releases/6cf092990dec2b5ccee85b61ec5d8a916067ba8fa717c7b0edb58196b6656d39/approved/0732",
     "approvedAt": "2026-11-20T06:52:05.646Z",
     "artHandoff": {
       "root": "art-handoff",
       "schemaVersion": 1,
-      "releaseId": "8591f27d5d73625de2d7aa9be8c68ce675988616a92b5f90a71750098d0299a7",
-      "manifest": "releases/8591f27d5d73625de2d7aa9be8c68ce675988616a92b5f90a71750098d0299a7/manifest.json",
-      "manifestSha256": "2ef8bce50ff8a538b634eec60676a8a5bef7681e3c2592ad236eafb7305cf893"
+      "releaseId": "6cf092990dec2b5ccee85b61ec5d8a916067ba8fa717c7b0edb58196b6656d39",
+      "manifest": "releases/6cf092990dec2b5ccee85b61ec5d8a916067ba8fa717c7b0edb58196b6656d39/manifest.json",
+      "manifestSha256": "b334042eedb4a1580865368f007f73adf9ff2378868414e3f2efd34e62010a6e"
     },
     "colorPalette": [
       "#f7f7f8",

@@ -233,6 +233,7 @@ function checkWin(action=null){
   if(completed)return;completed=true;
   drawCompletedPicture();
   $('win-dialog').showModal();
+  window.StackRuntime?.requestCompletionReview?.();
   if(!storageOK)window.StackRuntime?.reportStorageFailure?.();
 }
 function recordEdit(action){history.push(action);redoHistory.length=0;}

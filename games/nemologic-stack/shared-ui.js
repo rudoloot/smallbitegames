@@ -88,6 +88,26 @@
   }
   document.getElementById('settings').onclick=()=>dialog.showModal();
   if(window.StackRuntime?.isNative){
+    if(isMenu){
+      const sync=document.createElement('button'),status=document.createElement('p');
+      status.setAttribute('role','status');
+      const refresh=()=>{
+        const en=window.StackI18n?.language==='en';
+        sync.textContent=en?'Sync with Google Play Games':'Google Play 게임즈로 진행 기록 동기화';
+        const messages={
+          disconnected:['연결하면 이 기기의 퍼즐 기록을 계정에 저장해요.','Connect to save this device’s puzzle progress to your account.'],
+          saved:['진행 기록을 동기화했어요.','Puzzle progress synced.'],
+          retry:['동기화하지 못했어요. 연결을 확인하고 다시 시도해 주세요.','Sync unavailable. Check your connection and try again.'],
+          otherAccount:['이 기기의 기록을 처음 연결한 Play 게임즈 계정을 선택해 주세요.','Select the Play Games account originally linked to this device’s progress.'],
+          unconfigured:['이 빌드에서는 계정 저장을 사용할 수 없어요.','Account saves are unavailable in this build.']
+        };
+        status.textContent=(messages[StackRuntime.cloudState]||messages.disconnected)[en?1:0];
+      };
+      sync.onclick=async()=>{sync.disabled=true;try{await StackRuntime.syncProgress(true);}finally{sync.disabled=false;refresh();}};
+      dialog.querySelector('.settings-actions').append(sync,status);
+      window.addEventListener('stack-cloud-change',refresh);
+      window.addEventListener('stack-language-change',refresh);refresh();
+    }
     const privacy=document.createElement('button');privacy.textContent='개인정보 선택';privacy.hidden=!StackRuntime.privacyOptionsRequired;
     privacy.onclick=()=>{dialog.close();StackRuntime.privacyChoices().catch(()=>{});};dialog.querySelector('.settings-actions').append(privacy);
     const policy=document.createElement('a');policy.textContent='개인정보처리방침';policy.hidden=true;policy.target='_blank';policy.rel='noopener noreferrer';dialog.querySelector('.settings-actions').append(policy);

@@ -75,10 +75,15 @@ html,body{height:100%;min-height:0;overflow:hidden;scroll-padding:0}
 .stack-sum-game #height-picker [data-value].held{filter:brightness(.9)}
 .stack-sum-game #board-viewport,.stack-sum-game .overview-stage{flex:none;min-width:0;min-height:0;margin:0;overflow:hidden;touch-action:none}
 .stack-sum-game #board{flex:none}
-/* Size the dock from four square keys; the pad takes the remaining width. */
-.stack-sum-game .input-dock{position:static;inset:auto; --key-side:min(18vw,8.4dvh,76px);display:grid;place-items:center;flex:1 0 auto;height:auto;min-height:0;margin:0;padding:6px;box-shadow:none}
+/* Scale the two key columns together; the direction pad receives the freed width. */
+.stack-sum-game .app{--key-scale:.9;--base-key:min(18vw,8.4dvh,76px);--key-side:calc(var(--base-key) * var(--key-scale))}
+.stack-sum-game .input-dock{position:static;inset:auto;display:grid;place-items:center;flex:1 0 auto;height:auto;min-height:0;margin:0;padding:6px;box-shadow:none}
 .stack-sum-game .input-panel{width:100%;height:auto;min-height:0}
 .stack-sum-game .gamepad{--control-padding:clamp(4px,1.2dvh,12px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;height:auto;max-width:none;margin:0}
+@media (orientation:portrait){
+  .stack-sum-game .gamepad{min-height:calc(4 * var(--base-key) + 12px + 2 * var(--control-padding))}
+  .stack-sum-game .input-dock .height-picker{align-self:center}
+}
 .dpad-area{display:grid;place-items:center;min-width:0;min-height:0;padding:clamp(8px,2vw,16px)}
 .stack-sum-game .dpad{width:var(--dpad-size,100px);height:var(--dpad-size,100px)}
 .touch-input-mode .dpad{opacity:.4}
@@ -94,17 +99,24 @@ html,body{height:100%;min-height:0;overflow:hidden;scroll-padding:0}
 }
 @media(max-height:450px){.play-area{gap:6px}.stack-sum-game .height-picker #undo strong{font-size:14px}.stack-sum-game .height-picker span{font-size:6px}}
 @media (orientation:landscape){
-  .stack-sum-game .app{
+  body.stack-sum-game .app{
     display:grid;
     max-width:none;
-    grid-template-columns:minmax(0,1fr) minmax(0,min(50%,100dvh)) minmax(0,1fr);
+    --side-min:clamp(96px,calc((100vw - 100dvh - 5rem) / 2 - 4px),164px);
+    --base-key:min(calc(var(--side-min) / 2 - 12px),17dvh,76px);
+    --board-column:min(calc(100% - 2 * var(--side-min)),calc(100dvh + 5rem));
+    --side-column:calc((100% - var(--board-column)) / 2);
+    --freed-width:calc(2 * (var(--base-key) - var(--key-side)));
+    grid-template-columns:calc(var(--side-column) + var(--freed-width)) var(--board-column) calc(var(--side-column) - var(--freed-width));
     grid-template-rows:auto minmax(0,1fr);
-    padding-bottom:max(6px,env(safe-area-inset-bottom));
+    padding:env(safe-area-inset-top) max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));
   }
-  .stack-sum-game .app>header{grid-area:1 / 1 / 2 / -1}
-  .stack-sum-game .play-area{grid-area:2 / 2}
+  .stack-sum-game .app>header{display:contents}
+  .stack-sum-game .wordmark{grid-area:1 / 1;place-self:center;max-width:100%}
+  .stack-sum-game .wordmark-logo{max-width:100%}
+  .stack-sum-game .header-actions{grid-area:1 / 3;flex-wrap:wrap;justify-content:center}
+  .stack-sum-game .play-area{grid-area:1 / 2 / -1 / 3}
   .stack-sum-game .input-dock,.stack-sum-game .input-panel,.stack-sum-game .gamepad{display:contents}
-  .stack-sum-game .input-dock{--key-side:min(10vw,17dvh,76px)}
   .stack-sum-game .dpad-area{grid-area:2 / 1}
   .stack-sum-game .height-picker{grid-area:2 / 3;place-self:center}
 }

@@ -36,7 +36,21 @@ button.wordmark{cursor:pointer}
 .storage-notice{position:fixed;z-index:10000;bottom:env(safe-area-inset-bottom,0px);left:8px;right:8px;margin:8px auto;max-width:480px;padding:12px;border:1px solid #b47c34;border-radius:8px;background:#fff4df;color:#543b1a;font:13px/1.5 system-ui}
 .storage-notice[hidden]{display:none!important}dialog .storage-notice{position:static;margin:12px 0;max-width:none}
 .stack-sum-game .app{padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media (orientation:portrait){
+  .stack-sum-game .play-area{
+    margin-left:calc(max(2px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-left)));
+    margin-right:calc(max(2px,env(safe-area-inset-right)) - max(12px,env(safe-area-inset-right)));
+    flex-basis:calc(100vw + 5rem);
+  }
+}
 .collection-app{padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media (orientation:portrait) and (min-aspect-ratio:11/20){
+  .stack-sum-game .gamepad{min-height:calc(2 * var(--key-side) + 4px + 2 * var(--control-padding))}
+  .stack-sum-game .input-dock .height-picker{
+    grid-template-columns:repeat(4,var(--key-side));
+    grid-template-rows:repeat(2,var(--key-side));
+  }
+}
 .tutorial-app{padding-top:calc(20px + env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 .game-help .settings-top h2{margin:0;font-size:20px;letter-spacing:0;line-height:1.3}
 .game-help .help-section{margin:20px 0}

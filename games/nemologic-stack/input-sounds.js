@@ -37,7 +37,8 @@
       if(!buffer||!enabled||ticket!==epoch||document.hidden||Date.now()-now>180||audio.state!=='running')return;
       try{
         if(voices.size>=4){const oldest=voices.values().next().value;oldest.stop();voices.delete(oldest);}
-        const source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
+        const source=audio.createBufferSource();source.buffer=buffer;
+        source.connect(audio.destination);
         source.onended=()=>{voices.delete(source);source.disconnect();};
         voices.add(source);source.start();
       }catch{/* Audio must never prevent puzzle input. */}

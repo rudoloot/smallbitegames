@@ -9,12 +9,14 @@
     return response.json();
   }
   function loadScript(file){return new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src=file+'?v=3179f1734d44';script.onload=resolve;
+    const script=document.createElement('script');script.src=file+'?v=57c552e2b3b6';script.onload=resolve;
     script.onerror=()=>reject(Error(`Could not load ${file}`));document.body.append(script);
   });}
   try{
     await (window.StackRuntime?.ready||Promise.resolve());
     const catalog=await readJSON('pack-data/game-catalog.json');
+    const weekly=await StackWeekly.load(catalog.puzzles.map(p=>p.id.replace(/^monochrome-/,'')));
+    catalog.puzzles.push(...weekly.map(StackWeekly.puzzle));
     const id=new URLSearchParams(location.search).get('puzzle');
     const puzzle=catalog.puzzles.find(entry=>entry.id===id);
     if(!puzzle)throw Error('Unknown puzzle');
@@ -25,13 +27,14 @@
         return status?.complete!==true||status.filled!==entry.size*entry.size;
       }catch{return true;}
     })||null;
-    if(!/^pack-data\/(?:mono-)?game-\d+\.json$/.test(puzzle.data))throw Error('Invalid puzzle data path');
-    const [spec,layoutProfile]=await Promise.all([readJSON(puzzle.data),readJSON(`pack-data/layout-profile-${puzzle.size}.json`)]),channels=1;
+    const addition=weekly.find(p=>'monochrome-'+p.id===id);
+    if(!addition&&!/^pack-data\/(?:mono-)?game-\d+\.json$/.test(puzzle.data))throw Error('Invalid puzzle data path');
+    const [spec,layoutProfile]=await Promise.all([addition?StackWeekly.spec(addition):readJSON(puzzle.data),readJSON('pack-data/layout-profile-20.json')]),channels=1;
     if(!Number.isInteger(puzzle.size)||puzzle.size<1||spec.width!==puzzle.size||spec.height!==puzzle.size||
       spec.storageKey!==puzzle.storageKey||spec.maxStack!==3||spec.channels!==channels||
       !Array.isArray(spec.cells)||spec.cells.length!==puzzle.size*puzzle.size||
       !spec.cells.every(cell=>Array.isArray(cell)&&cell.length===channels&&cell.every(value=>Number.isInteger(value)&&value>=0&&value<=3)))throw Error('Invalid puzzle data');
-    if(layoutProfile.size!==puzzle.size||!['rows','columns'].every(axis=>Array.isArray(layoutProfile[axis])&&layoutProfile[axis].length&&layoutProfile[axis].every(groups=>Array.isArray(groups)&&groups.length<=puzzle.size&&groups.every(value=>Number.isInteger(value)&&value>=0&&value<=puzzle.size*9))))throw Error('Invalid layout profile');
+    if(layoutProfile.size!==20||!['rows','columns'].every(axis=>Array.isArray(layoutProfile[axis])&&layoutProfile[axis].length&&layoutProfile[axis].every(groups=>Array.isArray(groups)&&groups.length<=layoutProfile.size&&groups.every(value=>Number.isInteger(value)&&value>=0&&value<=layoutProfile.size*9))))throw Error('Invalid layout profile');
     const n=puzzle.size,requestedMode=new URLSearchParams(location.search).get('mode');
     document.body.dataset.presentation=requestedMode==='color'||requestedMode==='monochrome'?requestedMode:StackPalette.readMode();
     StackPalette.writeMode(document.body.dataset.presentation);
