@@ -10,7 +10,7 @@
   function measureToken(number,font){
     const key=`${font}:${number}`;
     if(!tokenMetrics.has(key)){
-      context.font=`650 ${font}px system-ui`;
+      context.font=`500 ${font}px "Barlow Condensed", system-ui`;
       const text=context.measureText(String(number));
       tokenMetrics.set(key,{width:text.width,height:text.actualBoundingBoxAscent+text.actualBoundingBoxDescent||font});
     }
