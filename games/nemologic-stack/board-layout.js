@@ -12,36 +12,40 @@
     if(!tokenMetrics.has(key)){
       context.font=`500 ${font}px "Roboto Condensed", system-ui`;
       const text=context.measureText(String(number));
-      tokenMetrics.set(key,{width:text.width,height:text.actualBoundingBoxAscent+text.actualBoundingBoxDescent||font});
+      tokenMetrics.set(key,text.width);
     }
     return tokenMetrics.get(key);
   }
-  function tokenSizes(groups,axis,font){return groups.map(number=>measureToken(number,font)[axis==='row'?'width':'height']);}
-  function tokenGap(a,b,stride,extra,first,second,font){
+  function rowGap(first,second,font,slotWidth){
     const wide=Number(first)>=10||Number(second)>=10;
-    return Math.max(0,stride-(a+b)/2)/2+extra+(wide?font*.22:0);
+    const averageWidth=(measureToken(first,font)+measureToken(second,font))/2;
+    const gap=Math.max(0,slotWidth-averageWidth)/2;
+    return Math.min(wide?3:2,gap+(wide?font*.22:0));
   }
-  function packedExtent(groups,axis,font,stride){
-    const sizes=tokenSizes(groups,axis,font);
-    const extra=axis==='col'?Math.min(1,font/9):0;
-    return sizes.reduce((sum,size,i)=>sum+size+(i?tokenGap(sizes[i-1],size,stride,extra,groups[i-1],groups[i],font):0),0);
+  function packedRowWidth(groups,font,slotWidth){
+    return groups.reduce((sum,n,i)=>sum+measureToken(n,font)+(i?rowGap(groups[i-1],n,font,slotWidth):0),0);
   }
   window.getStackCluePositions=(groups,axis,layout)=>{
-    const row=axis==='row',sizes=tokenSizes(groups,axis,layout.font),positions=groups.map(()=>0);
-    if(!groups.length)return positions;
-    const last=groups.length-1,stride=row?layout.slotWidth:layout.lineHeight;
-    positions[last]=(row?layout.left-layout.paddingX:layout.top-layout.paddingY)-sizes[last]/2;
-    const extra=row?0:Math.min(1,layout.font/9);
-    for(let i=last-1;i>=0;i--)positions[i]=positions[i+1]-(sizes[i]+sizes[i+1])/2-tokenGap(sizes[i],sizes[i+1],stride,extra,groups[i],groups[i+1],layout.font);
+    if(axis==='col'){
+      return groups.map((_,i)=>layout.top-layout.paddingY-(groups.length-i-.5)*layout.lineHeight);
+    }
+    let edge=layout.left-layout.paddingX;
+    const positions=[];
+    for(let i=groups.length-1;i>=0;i--){
+      const width=measureToken(groups[i],layout.font);
+      positions[i]=edge-width/2;
+      edge-=width;
+      if(i)edge-=rowGap(groups[i-1],groups[i],layout.font,layout.slotWidth);
+    }
     return positions;
   };
   window.getStackBoardLayout=(maxWidth,maxHeight=Infinity)=>{
     const view=clues;
     for(let font=maxWidth<600?9:11;font>=1;font-=.25){
       if(!measurements.has(font)){
-        const slotWidth=Math.ceil(Math.max(font,...clues.filter(c=>c.axis==='row').flatMap(c=>c.groups.map(n=>measureToken(n,font).width+2))));
-        const columnWidth=Math.max(font,...clues.filter(c=>c.axis==='col').flatMap(c=>c.groups.map(n=>measureToken(n,font).width+2)));
-        const lineHeight=Math.ceil(Math.max(font+1,font*1.1)),referenceLeft=slots.row*slotWidth,referenceTop=slots.col*lineHeight,end=font+4;
+        const slotWidth=Math.ceil(Math.max(font,...clues.filter(c=>c.axis==='row').flatMap(c=>c.groups.map(n=>measureToken(n,font)+2))));
+        const columnWidth=Math.max(font,...clues.filter(c=>c.axis==='col').flatMap(c=>c.groups.map(n=>measureToken(n,font)+2)));
+        const lineHeight=font,referenceLeft=slots.row*slotWidth,referenceTop=slots.col*Math.ceil(Math.max(font+1,font*1.1)),end=font+4;
         measurements.set(font,{slotWidth,columnWidth,lineHeight,referenceLeft,referenceTop,end});
       }
       const {slotWidth,columnWidth,lineHeight,referenceLeft,referenceTop,end}=measurements.get(font);
@@ -50,14 +54,14 @@
       if(referenceCell<columnWidth&&font>1)continue;
       const key=font;
       if(!viewMeasurements.has(key)){
-        const rowExtent=Math.max(0,...view.filter(c=>c.axis==='row').map(c=>packedExtent(c.groups,'row',font,slotWidth)));
-        const colExtent=Math.max(0,...view.filter(c=>c.axis==='col').map(c=>packedExtent(c.groups,'col',font,lineHeight)));
-        const paddingX=Math.min(4,Math.max(0,(referenceLeft-rowExtent)/2)),paddingY=Math.min(4,Math.max(0,(referenceTop-colExtent)/2));
-        const labelWidth=measureToken(`${referenceSize},${referenceSize}`,font).width;
+        const rowExtent=Math.max(0,...view.filter(c=>c.axis==='row').map(c=>packedRowWidth(c.groups,font,slotWidth)));
+        const colExtent=slots.col*lineHeight;
+        const paddingX=Math.min(2,Math.max(0,(referenceLeft-rowExtent)/2)),paddingY=Math.min(2,Math.max(0,(referenceTop-colExtent)/2));
+        const labelWidth=measureToken(`${referenceSize},${referenceSize}`,font);
         const left=Math.ceil(Math.max(rowExtent+2*paddingX,labelWidth+12));
         const top=Math.max(Math.ceil(colExtent+2*paddingY),Math.min(referenceTop,Math.ceil(font*1.2+12)));
         const coordinatePadding=Math.min(6,left/6,top/6);
-        const coordinateSize=Math.max(1,Math.min(12,12*(left-2*coordinatePadding)/measureToken(`${N},${N}`,12).width,(top-2*coordinatePadding)/1.2));
+        const coordinateSize=Math.max(1,Math.min(12,12*(left-2*coordinatePadding)/measureToken(`${N},${N}`,12),(top-2*coordinatePadding)/1.2));
         viewMeasurements.set(key,{left,top,paddingX,paddingY,coordinatePadding,coordinateSize,previewSize:Math.max(0,Math.min(left,top)-4)});
       }
       const packed=viewMeasurements.get(key),{left,top}=packed;

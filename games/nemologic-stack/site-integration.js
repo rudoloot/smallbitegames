@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const version='64d32626ba8d',directory=new URL('.',location.href);
+  const version='bb2279ed0519',directory=new URL('.',location.href);
   let returnUrl=null;
   try {
     const raw=new URLSearchParams(location.search).get('returnTo');
