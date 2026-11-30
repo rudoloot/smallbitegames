@@ -1,5 +1,5 @@
 @font-face{font-family:"Roboto Condensed";src:url("fonts/RobotoCondensed-Variable.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
-.overview-marker .clue-text{fill:#536057;font-size:6.5px}.overview-marker.done .clue-text{fill:#4a8654}.overview-marker.conflict rect{fill:#fde0da}.overview-marker.conflict .clue-text{fill:#be453d}
+.overview-marker .clue-text{fill:#000000;font-size:6.5px}.overview-marker.done .clue-text{fill:#4a8654}.overview-marker.conflict rect{fill:#fde0da}.overview-marker.conflict .clue-text{fill:#be453d}
 #terrain-line-sums,.large-line-clue{height:auto;min-height:30px;white-space:normal;line-height:15px;overflow-wrap:anywhere;padding:3px 1px}
 .overview-stack-total{font-size:5px;font-weight:700;font-variant-numeric:tabular-nums;user-select:none}
 .stack-sum-game .clue.clue-done,.stack-sum-game .clue .clue-done{color:#398349}
@@ -76,8 +76,8 @@ html,body{height:100%;min-height:0;overflow:hidden;scroll-padding:0}
 .stack-sum-game #height-picker [data-value].held{filter:brightness(.9)}
 .stack-sum-game #board-viewport,.stack-sum-game .overview-stage{flex:none;min-width:0;min-height:0;margin:0;overflow:hidden;touch-action:none}
 .stack-sum-game #board{flex:none}
-/* Scale the two key columns together; the direction pad receives the freed width. */
-.stack-sum-game .app{--key-scale:.9;--base-key:min(18vw,8.4dvh,76px);--key-side:calc(var(--base-key) * var(--key-scale))}
+/* Widen the input keys horizontally at the expense of the direction pad. */
+.stack-sum-game .app{--key-scale:.9;--base-key:min(18vw,8.4dvh,76px);--key-side:calc(var(--base-key) * var(--key-scale));--key-width:calc(1.2 * var(--key-side));--key-columns:2;--extra-key-width:calc(var(--key-columns) * (var(--key-width) - var(--key-side)))}
 .stack-sum-game .input-dock{position:static;inset:auto;display:grid;place-items:center;flex:1 0 auto;height:auto;min-height:0;margin:0;padding:6px;box-shadow:none}
 .stack-sum-game .input-panel{width:100%;height:auto;min-height:0}
 .stack-sum-game .gamepad{--control-padding:clamp(4px,1.2dvh,12px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;height:auto;max-width:none;margin:0}
@@ -85,10 +85,10 @@ html,body{height:100%;min-height:0;overflow:hidden;scroll-padding:0}
   .stack-sum-game .gamepad{min-height:calc(4 * var(--base-key) + 12px + 2 * var(--control-padding))}
   .stack-sum-game .input-dock .height-picker{align-self:center}
 }
-.dpad-area{display:grid;place-items:center;min-width:0;min-height:0;padding:clamp(8px,2vw,16px)}
+.dpad-area{display:grid;place-items:center;min-width:0;min-height:0;--pad-inset:clamp(8px,2vw,16px);padding:calc(var(--pad-inset) + var(--extra-key-width) / 2) var(--pad-inset)}
 .stack-sum-game .dpad{width:var(--dpad-size,100px);height:var(--dpad-size,100px)}
 .touch-input-mode .dpad{opacity:.4}
-.stack-sum-game .input-dock .height-picker{display:grid;grid-template-columns:repeat(2,var(--key-side));grid-template-rows:repeat(4,var(--key-side));gap:4px;width:auto;height:auto;min-width:0;min-height:0;padding:var(--control-padding)}
+.stack-sum-game .input-dock .height-picker{display:grid;grid-template-columns:repeat(var(--key-columns),var(--key-width));grid-template-rows:repeat(4,var(--key-side));gap:4px;width:auto;height:auto;min-width:0;min-height:0;padding:var(--control-padding)}
 .stack-sum-game .input-dock .height-picker button{width:100%;height:100%;min-width:0;min-height:0;padding:0;gap:0;border-radius:clamp(6px,1dvh,12px)}
 .stack-sum-game .height-picker strong{font-size:clamp(16px,3dvh,30px);line-height:1}
 .stack-sum-game .height-picker span{font-size:clamp(7px,.9dvh,10px);line-height:1}
@@ -107,7 +107,7 @@ html,body{height:100%;min-height:0;overflow:hidden;scroll-padding:0}
     --base-key:min(calc(var(--side-min) / 2 - 12px),17dvh,76px);
     --board-column:min(calc(100% - 2 * var(--side-min)),calc(100dvh + 5rem));
     --side-column:calc((100% - var(--board-column)) / 2);
-    --freed-width:calc(2 * (var(--base-key) - var(--key-side)));
+    --freed-width:calc(var(--key-columns) * (var(--base-key) - var(--key-width)));
     grid-template-columns:calc(var(--side-column) + var(--freed-width)) var(--board-column) calc(var(--side-column) - var(--freed-width));
     grid-template-rows:auto minmax(0,1fr);
     padding:env(safe-area-inset-top) max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));

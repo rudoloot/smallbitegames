@@ -45,9 +45,9 @@ button.wordmark{cursor:pointer}
 }
 .collection-app{padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 @media (orientation:portrait) and (min-aspect-ratio:11/20){
+  .stack-sum-game .app{--key-columns:4}
   .stack-sum-game .gamepad{min-height:calc(2 * var(--key-side) + 4px + 2 * var(--control-padding))}
   .stack-sum-game .input-dock .height-picker{
-    grid-template-columns:repeat(4,var(--key-side));
     grid-template-rows:repeat(2,var(--key-side));
   }
 }
