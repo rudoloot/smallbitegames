@@ -46,7 +46,7 @@
       svg.parentElement.style.width=width+'px';
       svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
       const coordinateSize=layout.coordinateSize;
-      let html=`<g id="overview-coordinates" role="status" aria-live="polite" aria-atomic="true" style="font:500 ${coordinateSize}px &quot;Barlow Condensed&quot;,system-ui;fill:#34493a;text-anchor:end"><text x="${left-coordinatePadding}" y="${top-coordinatePadding}" dominant-baseline="text-after-edge"><tspan data-coordinate="row">—</tspan><tspan>,</tspan><tspan data-coordinate="col">—</tspan></text></g>`;
+      let html=`<g id="overview-coordinates" role="status" aria-live="polite" aria-atomic="true" style="font:500 ${coordinateSize}px &quot;Roboto Condensed&quot;,system-ui;fill:#34493a;text-anchor:end"><text x="${left-coordinatePadding}" y="${top-coordinatePadding}" dominant-baseline="text-after-edge"><tspan data-coordinate="row">—</tspan><tspan>,</tspan><tspan data-coordinate="col">—</tspan></text></g>`;
       for(let i=0;i<N*N;i++)html+=`<rect class="overview-cell" data-overview-cell="${i}" x="${left+i%N*cell}" y="${top+Math.floor(i/N)*cell}" width="${cell}" height="${cell}" stroke="#cbd4c4" stroke-width="1"><title></title></rect>`;
       for(let i=0;i<N*N;i++)html+=`<text class="overview-stack-total" data-stack-total="${i}" x="${left+i%N*cell+cell/2}" y="${top+Math.floor(i/N)*cell+cell/2}" text-anchor="middle" dominant-baseline="central" pointer-events="none" aria-hidden="true" style="font-size:${font}px"></text>`;
       for(const clue of C.combinedClues){

@@ -9,7 +9,7 @@
     return response.json();
   }
   function loadScript(file){return new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src=file+'?v=c7be8285f26c';script.onload=resolve;
+    const script=document.createElement('script');script.src=file+'?v=64d32626ba8d';script.onload=resolve;
     script.onerror=()=>reject(Error(`Could not load ${file}`));document.body.append(script);
   });}
   try{
@@ -30,7 +30,7 @@
     const addition=weekly.find(p=>'monochrome-'+p.id===id);
     if(!addition&&!/^pack-data\/(?:mono-)?game-\d+\.json$/.test(puzzle.data))throw Error('Invalid puzzle data path');
     const [spec,layoutProfile]=await Promise.all([addition?StackWeekly.spec(addition):readJSON(puzzle.data),readJSON('pack-data/layout-profile-20.json'),
-      document.fonts?.load('500 12px "Barlow Condensed"','0123456789').catch(()=>{})]),channels=1;
+      document.fonts?.load('500 12px "Roboto Condensed"','0123456789').catch(()=>{})]),channels=1;
     if(!Number.isInteger(puzzle.size)||puzzle.size<1||spec.width!==puzzle.size||spec.height!==puzzle.size||
       spec.storageKey!==puzzle.storageKey||spec.maxStack!==3||spec.channels!==channels||
       !Array.isArray(spec.cells)||spec.cells.length!==puzzle.size*puzzle.size||

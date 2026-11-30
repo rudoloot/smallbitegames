@@ -17,4 +17,4 @@
 .stack-board .picture-preview canvas{display:block;width:var(--progress-preview-size,100%);height:var(--progress-preview-size,auto);max-width:100%;max-height:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 
 .stack-sum-game .stack-board :is(.clue,.run-tokens,.clue-slot,.cell,.corner),
-.stack-sum-game :is(.overview-marker .clue-text,.overview-stack-total){font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:500}
+.stack-sum-game :is(.overview-marker .clue-text,.overview-stack-total){font-family:"Roboto Condensed",system-ui,sans-serif;font-weight:500}
