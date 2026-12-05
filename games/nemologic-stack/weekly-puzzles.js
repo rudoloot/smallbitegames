@@ -2,7 +2,10 @@
 (() => {
   const endpoint='https://rudoloot.github.io/smallbitegames/games/nemologic-stack/weekly-v1.json';
   const baseCount=850;
-  let database,entries=[];
+  let database,loaded,entries=[];
+  function extendsEdition(next,prior){
+    return next.length>=prior.length&&prior.every((p,i)=>JSON.stringify(p)===JSON.stringify(next[i]));
+  }
   function validate(feed,baseIds){
     if(feed?.schema!==1||feed.baseCount!==baseCount||!Array.isArray(feed.puzzles))throw Error('Unsupported weekly feed');
     const seen=new Set(baseIds);
@@ -24,33 +27,56 @@
     });
     return database;
   }
-  async function load(baseIds){
+  async function loadStored(baseIds){
     try{
       const db=await open();
       const stored=await new Promise((resolve,reject)=>{
         const req=db.transaction('feed').objectStore('feed').get('edition');
         req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
       });
-      if(stored)entries=validate(stored,baseIds);
+      return stored?validate(stored,baseIds):[];
     }catch{/* Bundled puzzles remain available. */}
-    return entries;
+    return [];
+  }
+  async function loadBundled(baseIds){
+    try{
+      const response=await fetch('weekly-v1.json',{signal:AbortSignal.timeout(3000)});
+      if(response.ok)return validate(await response.json(),baseIds);
+    }catch{/* A cached edition can still be used. */}
+    return [];
+  }
+  function load(baseIds){
+    loaded??=Promise.all([loadStored(baseIds),loadBundled(baseIds)]).then(async ([stored,bundled])=>{
+      const hasNewerBundle=bundled.length>stored.length&&extendsEdition(bundled,stored);
+      entries=hasNewerBundle?bundled:stored;
+      if(hasNewerBundle){
+        await saveEdition(bundled).catch(()=>{});
+      }
+    });
+    return loaded.then(()=>entries);
   }
   async function refresh(baseIds){
+    await load(baseIds);
     const response=await fetch(endpoint,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw Error('Weekly feed unavailable');
     const next=validate(await response.json(),baseIds);
     if(!next.length)return entries;
+    if(!extendsEdition(next,entries))throw Error('Weekly update must append puzzles');
+    if(next.length===entries.length)return entries;
+    await saveEdition(next);
+    entries=next;return entries;
+  }
+  async function saveEdition(next){
     const db=await open();
     await new Promise((resolve,reject)=>{
       const tx=db.transaction('feed','readwrite'),store=tx.objectStore('feed'),req=store.get('edition');
       req.onsuccess=()=>{
         const prior=req.result?.puzzles||[];
-        if(prior.length>next.length||prior.some((p,i)=>JSON.stringify(p)!==JSON.stringify(next[i]))){tx.abort();return;}
+        if(!extendsEdition(next,prior)){tx.abort();return;}
         if(next.length>prior.length)store.put({schema:1,baseCount,puzzles:next},'edition');
       };
       tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Weekly update must append puzzles'));
     });
-    entries=next;return entries;
   }
   function puzzle(p){
     const key=p.id+'-'+p.imageSha256.slice(0,16);

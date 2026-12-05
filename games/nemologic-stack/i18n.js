@@ -83,7 +83,7 @@
     '5×5 완성 예시':'Completed 5×5 example','5×5 완성된 하트와 구간 합·최댓값 힌트':'Completed 5 by 5 heart with run-sum and maximum-value clues',
     '튜토리얼에서 완성하는 하트예요. 칸 안에는 입력한 값을, 바깥에는 힌트 숫자를 표시했어요.':'This is the heart you complete in the tutorial. Numbers inside cells are entered values; numbers outside are clues.',
     '강조한 셋째 줄은 2가 다섯 칸이므로 구간 합은 10, 최댓값은 2예요.':'In the highlighted third row, five cells with a value of 2 give a run sum of 10 and a maximum value of 2.',
-    '다시 실행':'Redo','십자키 입력':'D-pad input','터치 입력':'Touch input','지우개':'Eraser','지우개 선택':'Select eraser','되돌리기':'Undo','위로 이동':'Move up','아래로 이동':'Move down','왼쪽으로 이동':'Move left','오른쪽으로 이동':'Move right',
+    '다시 실행':'Redo','십자키':'D-pad','터치':'Touch','십자키 입력':'D-pad input','터치 입력':'Touch input','지우개':'Eraser','지우개 선택':'Select eraser','되돌리기':'Undo','위로 이동':'Move up','아래로 이동':'Move down','왼쪽으로 이동':'Move left','오른쪽으로 이동':'Move right',
     '칸 이동 십자키. 방향키로도 이동할 수 있어요':'D-pad. You can also use the arrow keys.','칸 이동 십자키':'D-pad','높이 입력':'Height controls','입력할 스택 선택':'Select a height',
     '빨강':'Red','녹색':'Green','파랑':'Blue','전체':'All','명암':'Grayscale','명암 입력':'Grayscale input','색상 탭':'Color tabs',
     '흑백 게임 목록':'Grayscale puzzles','컬러 게임 목록':'Color puzzles','문제 페이지':'Puzzle pages','이전 페이지':'Previous page','다음 페이지':'Next page',

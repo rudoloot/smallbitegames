@@ -1,73 +1,74 @@
 /* Shared measured geometry for the input board and composite preview. */
 (() => {
-  const context=document.createElement('canvas').getContext('2d');
-  const profile=globalThis.StackLayoutProfile;
-  const referenceSize=profile?.size||N;
-  const clues=[...C.clues.flat(),...C.combinedClues];
-  if(profile)clues.push(...profile.rows.map(groups=>({axis:'row',groups})),...profile.columns.map(groups=>({axis:'col',groups})));
-  const slots={row:Math.max(1,...clues.filter(c=>c.axis==='row').map(c=>c.groups.length)),col:Math.max(1,...clues.filter(c=>c.axis==='col').map(c=>c.groups.length))};
-  const measurements=new Map(),viewMeasurements=new Map(),tokenMetrics=new Map();
+  const measure=document.createElement('span');
+  measure.setAttribute('aria-hidden','true');
+  Object.assign(measure.style,{position:'absolute',left:'0',top:'0',visibility:'hidden',width:'max-content',
+    whiteSpace:'nowrap',fontFamily:'"Saira Extra Condensed", system-ui, sans-serif',fontWeight:'600',fontVariantNumeric:'tabular-nums'});
+  document.body.append(measure);
+  const metrics=document.createElement('canvas').getContext('2d');
+  const clues=[...C.clues.flat(),...(C.combinedClues||[])];
+  const {rows,columns}=globalThis.StackSizeLayoutProfile||{
+    rows:clues.filter(clue=>clue.axis==='row').map(clue=>clue.groups),
+    columns:clues.filter(clue=>clue.axis==='col').map(clue=>clue.groups)
+  };
+  const columnSlots=Math.max(1,...columns.map(groups=>groups.length));
+  const puzzleColumnSlots=Math.max(1,...C.clues.flat().filter(clue=>clue.axis==='col').map(clue=>clue.groups.length));
+  const rowClueGap=2.5,columnClueGap=2,paddingX=2,paddingY=2;
+  const measurements=new Map(),tokenMetrics=new Map();
   function measureToken(number,font){
     const key=`${font}:${number}`;
     if(!tokenMetrics.has(key)){
-      context.font=`500 ${font}px "Roboto Condensed", system-ui`;
-      const text=context.measureText(String(number));
-      tokenMetrics.set(key,text.width);
+      measure.style.fontSize=font+'px';
+      measure.textContent=String(number);
+      tokenMetrics.set(key,measure.getBoundingClientRect().width);
     }
     return tokenMetrics.get(key);
   }
-  function rowGap(first,second,font,slotWidth){
-    const wide=Number(first)>=10||Number(second)>=10;
-    const averageWidth=(measureToken(first,font)+measureToken(second,font))/2;
-    const gap=Math.max(0,slotWidth-averageWidth)/2;
-    return Math.min(wide?3:2,gap+(wide?font*.22:0));
-  }
-  function packedRowWidth(groups,font,slotWidth){
-    return groups.reduce((sum,n,i)=>sum+measureToken(n,font)+(i?rowGap(groups[i-1],n,font,slotWidth):0),0);
+  function packedRowWidth(groups,font){
+    return groups.reduce((sum,n)=>sum+measureToken(n,font),0)+Math.max(0,groups.length-1)*rowClueGap;
   }
   window.getStackCluePositions=(groups,axis,layout)=>{
     if(axis==='col'){
-      return groups.map((_,i)=>layout.top-layout.paddingY-(groups.length-i-.5)*layout.lineHeight);
+      const bottomCenter=layout.top-layout.paddingY-layout.font/2;
+      return groups.map((_,i)=>bottomCenter-(groups.length-1-i)*layout.lineHeight);
     }
     let edge=layout.left-layout.paddingX;
     const positions=[];
     for(let i=groups.length-1;i>=0;i--){
       const width=measureToken(groups[i],layout.font);
       positions[i]=edge-width/2;
-      edge-=width;
-      if(i)edge-=rowGap(groups[i-1],groups[i],layout.font,layout.slotWidth);
+      edge-=width+rowClueGap;
     }
     return positions;
   };
+  function measureGutters(font){
+    if(measurements.has(font))return measurements.get(font);
+    const rowExtent=Math.max(0,...rows.map(groups=>packedRowWidth(groups,font)));
+    const columnWidth=Math.max(font,...columns.flatMap(groups=>groups.map(n=>measureToken(n,font)+2)));
+    metrics.font=`600 ${font}px "Saira Extra Condensed", system-ui`;
+    const digits='0123456789'.split('').map(n=>metrics.measureText(n));
+    const inkHeight=Math.max(...digits.map(digit=>digit.actualBoundingBoxAscent))+Math.max(...digits.map(digit=>digit.actualBoundingBoxDescent));
+    const lineHeight=(inkHeight||font)+columnClueGap;
+    const heightFor=count=>Math.ceil(font+(count-1)*lineHeight+2*paddingY);
+    const left=Math.ceil(rowExtent+2*paddingX);
+    const value={left,top:heightFor(puzzleColumnSlots),sharedTop:heightFor(columnSlots),columnWidth,lineHeight,end:font+4};
+    measurements.set(font,value);
+    return value;
+  }
   window.getStackBoardLayout=(maxWidth,maxHeight=Infinity)=>{
-    const view=clues;
-    for(let font=maxWidth<600?9:11;font>=1;font-=.25){
-      if(!measurements.has(font)){
-        const slotWidth=Math.ceil(Math.max(font,...clues.filter(c=>c.axis==='row').flatMap(c=>c.groups.map(n=>measureToken(n,font)+2))));
-        const columnWidth=Math.max(font,...clues.filter(c=>c.axis==='col').flatMap(c=>c.groups.map(n=>measureToken(n,font)+2)));
-        const lineHeight=font,referenceLeft=slots.row*slotWidth,referenceTop=slots.col*Math.ceil(Math.max(font+1,font*1.1)),end=font+4;
-        measurements.set(font,{slotWidth,columnWidth,lineHeight,referenceLeft,referenceTop,end});
-      }
-      const {slotWidth,columnWidth,lineHeight,referenceLeft,referenceTop,end}=measurements.get(font);
-      // Keep glyph size and horizontal spacing stable while fitting the compact clue gutters.
-      const referenceCell=Math.min((maxWidth-referenceLeft-end)/referenceSize,(maxHeight-referenceTop-end)/referenceSize);
-      if(referenceCell<columnWidth&&font>1)continue;
-      const key=font;
-      if(!viewMeasurements.has(key)){
-        const rowExtent=Math.max(0,...view.filter(c=>c.axis==='row').map(c=>packedRowWidth(c.groups,font,slotWidth)));
-        const colExtent=slots.col*lineHeight;
-        const paddingX=Math.min(2,Math.max(0,(referenceLeft-rowExtent)/2)),paddingY=Math.min(2,Math.max(0,(referenceTop-colExtent)/2));
-        const labelWidth=measureToken(`${referenceSize},${referenceSize}`,font);
-        const left=Math.ceil(Math.max(rowExtent+2*paddingX,labelWidth+12));
-        const top=Math.max(Math.ceil(colExtent+2*paddingY),Math.min(referenceTop,Math.ceil(font*1.2+12)));
-        const coordinatePadding=Math.min(6,left/6,top/6);
-        const coordinateSize=Math.max(1,Math.min(12,12*(left-2*coordinatePadding)/measureToken(`${N},${N}`,12),(top-2*coordinatePadding)/1.2));
-        viewMeasurements.set(key,{left,top,paddingX,paddingY,coordinatePadding,coordinateSize,previewSize:Math.max(0,Math.min(left,top)-4)});
-      }
-      const packed=viewMeasurements.get(key),{left,top}=packed;
-      const cell=Math.max(.1,Math.min((maxWidth-left-end)/N,(maxHeight-top-end)/N));
-      if(cell*N/referenceSize<columnWidth&&font>1)continue;
-      return {width:left+N*cell+end,height:top+N*cell+end,...packed,end,cell,font,gap:0,padding:0,lineHeight,columnGap:0,slotWidth};
+    const targetFont=Math.min(maxWidth,maxHeight)/35;
+    // At a minimum, the gutters and every cell need to fit a full line of text.
+    const widthLimit=(maxWidth-2*paddingX-4)/(N+1);
+    const heightLimit=(maxHeight-2*paddingY-4)/(N+2);
+    const startFont=Math.max(1,Math.min(targetFont,widthLimit,heightLimit));
+    for(let font=startFont;;font=Math.max(1,font-.25)){
+      const {left,top,sharedTop,columnWidth,lineHeight,end}=measureGutters(font);
+      // Fit against the tallest clue set for this size, then draw only this puzzle's rows of clues.
+      const cell=Math.max(.1,Math.min((maxWidth-left-end)/N,(maxHeight-sharedTop-end)/N));
+      if(cell<columnWidth&&font>1)continue;
+      const coordinatePadding=Math.min(6,left/6,top/6);
+      const coordinateSize=Math.max(1,Math.min(12,12*(left-2*coordinatePadding)/measureToken(`${N},${N}`,12),(top-2*coordinatePadding)/1.2));
+      return {width:left+N*cell+end,height:top+N*cell+end,left,top,paddingX,paddingY,coordinatePadding,coordinateSize,previewSize:Math.max(0,Math.min(left,top)-4),end,cell,font,gap:rowClueGap,padding:0,lineHeight,columnGap:columnClueGap};
     }
   };
 })();

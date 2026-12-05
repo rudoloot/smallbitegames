@@ -9,9 +9,20 @@
     return response.json();
   }
   function loadScript(file){return new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src=file+'?v=50a590aefe8b';script.onload=resolve;
+    const script=document.createElement('script');script.src=file+'?v=portrait-25';script.onload=resolve;
     script.onerror=()=>reject(Error(`Could not load ${file}`));document.body.append(script);
   });}
+  function checkLayoutProfile(profile,size){
+    if(profile?.size!==size||!['rows','columns'].every(axis=>Array.isArray(profile[axis])&&profile[axis].length&&profile[axis].every(groups=>Array.isArray(groups)&&groups.length<=size&&groups.every(value=>Number.isInteger(value)&&value>=0&&value<=size*9))))throw Error('Invalid layout profile');
+    return profile;
+  }
+  function withWeeklyClues(profile,clues){
+    if(!clues.length)return profile;
+    const rows=new Map(profile.rows.map(groups=>[groups.join(','),groups]));
+    const columns=new Map(profile.columns.map(groups=>[groups.join(','),groups]));
+    for(const {axis,groups} of clues)(axis==='row'?rows:columns).set(groups.join(','),groups);
+    return {...profile,rows:[...rows.values()],columns:[...columns.values()]};
+  }
   try{
     await (window.StackRuntime?.ready||Promise.resolve());
     const catalog=await readJSON('pack-data/game-catalog.json');
@@ -29,31 +40,27 @@
     })||null;
     const addition=weekly.find(p=>'monochrome-'+p.id===id);
     if(!addition&&!/^pack-data\/(?:mono-)?game-\d+\.json$/.test(puzzle.data))throw Error('Invalid puzzle data path');
-    const [spec,layoutProfile]=await Promise.all([addition?StackWeekly.spec(addition):readJSON(puzzle.data),readJSON('pack-data/layout-profile-20.json'),
-      document.fonts?.load('500 12px "Roboto Condensed"','0123456789').catch(()=>{})]),channels=1;
-    if(!Number.isInteger(puzzle.size)||puzzle.size<1||spec.width!==puzzle.size||spec.height!==puzzle.size||
+    const n=puzzle.size;
+    if(!Number.isInteger(n)||n<1)throw Error('Invalid puzzle data');
+    const [spec,sizeProfile]=await Promise.all([addition?StackWeekly.spec(addition):readJSON(puzzle.data),
+      n===25&&addition?{size:n,rows:[[]],columns:[[]]}:readJSON(`pack-data/layout-profile-${n}.json`),
+      document.fonts?.load('600 12px "Saira Extra Condensed"','0123456789').catch(()=>{})]),channels=1;
+    if(spec.width!==n||spec.height!==n||
       spec.storageKey!==puzzle.storageKey||spec.maxStack!==3||spec.channels!==channels||
-      !Array.isArray(spec.cells)||spec.cells.length!==puzzle.size*puzzle.size||
+      !Array.isArray(spec.cells)||spec.cells.length!==n*n||
       !spec.cells.every(cell=>Array.isArray(cell)&&cell.length===channels&&cell.every(value=>Number.isInteger(value)&&value>=0&&value<=3)))throw Error('Invalid puzzle data');
-    if(layoutProfile.size!==20||!['rows','columns'].every(axis=>Array.isArray(layoutProfile[axis])&&layoutProfile[axis].length&&layoutProfile[axis].every(groups=>Array.isArray(groups)&&groups.length<=layoutProfile.size&&groups.every(value=>Number.isInteger(value)&&value>=0&&value<=layoutProfile.size*9))))throw Error('Invalid layout profile');
-    const n=puzzle.size,requestedMode=new URLSearchParams(location.search).get('mode');
+    const core=MonochromeCore.createCore(spec);
+    const weeklyClues=weekly.map(entry=>{
+      const weeklyCore=entry===addition?core:MonochromeCore.createCore(StackWeekly.spec(entry));
+      return {size:entry.rows.length,clues:weeklyCore.clues.flat()};
+    });
+    const requestedMode=new URLSearchParams(location.search).get('mode');
     document.body.dataset.presentation=requestedMode==='color'||requestedMode==='monochrome'?requestedMode:StackPalette.readMode();
     StackPalette.writeMode(document.body.dataset.presentation);
-    globalThis.StackPuzzle=puzzle;globalThis.StackLayoutProfile=layoutProfile;globalThis.GIVEN_DATA=[];
+    globalThis.StackPuzzle=puzzle;globalThis.GIVEN_DATA=[];
+    globalThis.StackSizeLayoutProfile=withWeeklyClues(checkLayoutProfile(sizeProfile,n),weeklyClues.filter(entry=>entry.size===n).flatMap(entry=>entry.clues));
     globalThis.MONO_SPEC=spec;
-    const core=MonochromeCore.createCore(spec);
     globalThis.PicrossCore=core;
-    if(addition&&n===25){
-      const rows=new Map(),columns=new Map();
-      for(const entry of weekly.filter(item=>item.rows.length===n)){
-        const layoutCore=entry===addition?core:MonochromeCore.createCore(StackWeekly.spec(entry));
-        for(const {axis,groups} of layoutCore.clues.flat()){
-          const profile=axis==='row'?rows:columns;
-          profile.set(groups.join(','),groups);
-        }
-      }
-      globalThis.StackLayoutProfile={size:n,rows:[...rows.values()],columns:[...columns.values()]};
-    }
     document.body.classList.add('monochrome-game');
     document.title=`문제 ${puzzle.number} · 노노그램스택`;
     $('board').setAttribute('aria-label',`${n}행 ${n}열 피크로스`);

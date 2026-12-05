@@ -8,7 +8,7 @@
   const icon=path=>`<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${path}</svg>`;
   const questionContext=document.createElement('canvas').getContext('2d'),questionOffsets=new Map();
   window.centerStackQuestionMarks=(root=document)=>{
-    for(const element of root.querySelectorAll('#help span,.card-question')){
+    for(const element of root.querySelectorAll('.card-question')){
       const style=getComputedStyle(element),font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       if(!questionOffsets.has(font)){
         questionContext.font=font;
@@ -56,7 +56,10 @@
   const hintEntry=window.StackPuzzle?`<button class="nav-icon" id="hint-entry" aria-label="힌트" title="힌트" aria-haspopup="dialog" aria-controls="hint-dialog" disabled>${icon('<path d="M9 18h6M10 21h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7Z"/>')}</button>`:'<span class="header-slot" aria-hidden="true"></span>';
   header.className='header shared-header';
   const backIcon=isMenu?icon('<path d="M9 5H4v14h5M12 12h9m-4-4 4 4-4 4"/>'):icon('<path d="m12 5-7 7 7 7M5 12h14"/>');
-  header.innerHTML=`<button class="wordmark" id="home" aria-label="메인 화면">${pixelLogo}<span class="wordmark-text">NonogramStack</span></button><div class="header-actions">${hintEntry}<button class="nav-icon" id="help" aria-label="게임 도움말" aria-haspopup="dialog" aria-controls="help-dialog"><span aria-hidden="true">?</span></button><button class="nav-icon" id="settings" aria-label="설정" aria-haspopup="dialog" aria-controls="settings-dialog">${gearIcon}</button><button class="nav-icon" id="navigate-back" aria-label="${isMenu?'나가기':'뒤로가기'}">${backIcon}</button></div>`;
+  const reset=document.getElementById('reset-dialog');
+  const restartEntry=reset?`<button class="nav-icon" id="restart" aria-label="처음부터 다시 풀기" title="처음부터 다시 풀기" aria-haspopup="dialog" aria-controls="reset-dialog">${icon('<path d="M4 4v6h6M4 10a8 8 0 1 1 0 5"/>')}</button>`:'';
+  header.innerHTML=`<button class="wordmark" id="home" aria-label="메인 화면">${pixelLogo}<span class="wordmark-text">NonogramStack</span></button><div class="header-actions">${hintEntry}${restartEntry}<button class="nav-icon" id="settings" aria-label="설정" aria-haspopup="dialog" aria-controls="settings-dialog">${gearIcon}</button><button class="nav-icon" id="navigate-back" aria-label="${isMenu?'나가기':'뒤로가기'}">${backIcon}</button></div>`;
+  if(reset)document.getElementById('restart').onclick=()=>{window.stopStackControls?.();window.finishStroke?.();reset.showModal();};
   window.centerStackQuestionMarks();
   const help=document.getElementById('help-dialog')||document.createElement('dialog');
   help.id='help-dialog';help.classList.add('game-help');help.setAttribute('aria-labelledby','help-title');
@@ -65,7 +68,6 @@
   help.querySelector('[data-close]').onclick=()=>help.close();
   help.addEventListener('click',e=>{if(e.target===help){const r=help.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)help.close();}});
   const showHelp=()=>{window.stopStackControls?.();window.finishStroke?.();if(!help.open){manual.start();help.showModal();}};
-  document.getElementById('help').onclick=showHelp;
   const seenKey='nonogram-stack-help-seen-v1';
   setTimeout(()=>{try{const storage=globalThis.StackStorage||localStorage;if(storage.getItem(seenKey)!=='1'){showHelp();storage.setItem(seenKey,'1');}}catch{/* A storage failure leaves manual help available. */}},0);
   const dialog=document.createElement('dialog');dialog.id='settings-dialog';
@@ -82,10 +84,11 @@
   languageSelect.onchange=()=>window.StackI18n?.setLanguage(languageSelect.value);
   dialog.querySelector('.nav-icon').onclick=()=>dialog.close();
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-  for(const [id,label] of [['reset-dialog','처음부터 다시 풀기']]){
-    if(!document.getElementById(id))continue;
-    const button=document.createElement('button');button.textContent=label;button.onclick=()=>{dialog.close();document.getElementById(id).showModal();};dialog.querySelector('.settings-actions').append(button);
-  }
+  const helpButton=document.createElement('button');
+  helpButton.id='help';helpButton.type='button';helpButton.textContent='게임 도움말';
+  helpButton.setAttribute('aria-haspopup','dialog');helpButton.setAttribute('aria-controls',help.id);
+  helpButton.onclick=()=>{dialog.close();showHelp();};
+  dialog.querySelector('.settings-actions').append(helpButton);
   document.getElementById('settings').onclick=()=>dialog.showModal();
   if(window.StackRuntime?.isNative){
     if(isMenu){

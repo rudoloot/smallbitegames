@@ -84,6 +84,7 @@ function status(cells,channel,groups,total,knownClue){
 function cellAppearance(i,channel){
   const row=Math.floor(i/N),col=i%N,cell=boardState[i],value=channel===null?null:cell[channel],anchor=channel===null?fixed[i].some(Boolean):fixed[i][channel];
   const classes=['cell',col===0?'first-col':'',row===0?'first-row':'',col%5===4?'major-col':'',row%5===4?'major-row':'',inputMode==='dpad'&&selected===i?'selected':'',anchor?'fixed':'',pendingHint?.index===i?'hint-cell':'',errors.has(`${i}:${channel}`)?'error':''];
+  if(activeClue('row',row)||activeClue('col',col))classes.push('cursor-line');
   let bg='',fg='',content='';
   if(inTerrainLine(i))classes.push('line-focused');
   if((C.diagonals?.[window.overviewDiagonal]?.cells||C.diagonal?.cells)?.includes(i))classes.push('diagonal-cell');
@@ -169,12 +170,12 @@ function render(){
       const values=tokens.length||C.omitAllZeros?tokens:[0];
       const slots=values.map((n,k)=>`<span data-clue-token="${k}" class="clue-slot ${n==='·'?'gap-token':''} clue-${info.feedback.tokens[k]||'pending'}">${n}</span>`).join('');
       html+=`<div class="clue ${a===0?'left':'top'} ${classes}" data-clue="${a*N+l}" style="${place}" aria-label="${l+1}${a===0?'행':'열'} ${C.rule==='height-runs-max'?'동일 높이 구간':'연속 칸 수'} ${tokens.join(' ')||(C.omitAllZeros?'빈 줄':0)}"><div class="run-tokens">${slots}</div></div>`;
-      html+=`<div class="clue total ${a===0?'right':'bottom'} clue-${info.feedback.maximum||'pending'}" data-clue="${a*N+l}" style="${totalPlace}" aria-label="${l+1}${a===0?'행':'열'} ${C.rule==='height-runs-max'?'최대 높이':'스택 합'} ${info.total}">${info.total}</div>`;
+      html+=`<div class="clue total ${a===0?'right':'bottom'} ${classes} clue-${info.feedback.maximum||'pending'}" data-clue="${a*N+l}" style="${totalPlace}" aria-label="${l+1}${a===0?'행':'열'} ${C.rule==='height-runs-max'?'최대 높이':'스택 합'} ${info.total}">${info.total}</div>`;
     }
   }
   for(let i=0;i<N*N;i++){
     const a=cellAppearance(i,channel);
-    html+=`<button class="${a.classes}" data-index="${i}" style="grid-row:${a.row+2};grid-column:${a.col+2};${a.bg?'background:'+a.bg+';':''}${a.fg?'color:'+a.fg+';':''}" tabindex="${i===(selected??0)?0:-1}" aria-label="${a.label}" aria-pressed="${inputMode==='dpad'&&selected===i}">${a.content}</button>`;
+    html+=`<button class="${a.classes}" data-index="${i}" style="grid-row:${a.row+2};grid-column:${a.col+2};${a.bg?'background-color:'+a.bg+';':''}${a.fg?'color:'+a.fg+';':''}" tabindex="${i===(selected??0)?0:-1}" aria-label="${a.label}" aria-pressed="${inputMode==='dpad'&&selected===i}">${a.content}</button>`;
   }
   if(terrainSelection){
     const {axis,line}=terrainSelection;
@@ -204,9 +205,10 @@ function render(){
   $('erase').setAttribute('aria-pressed',channel!==null&&paintValue===null);
   $('undo').disabled=history.length===0;
   $('redo').disabled=redoHistory.length===0;
-  const pad=inputMode==='dpad',modeButton=$('input-mode'),label=pad?'십자키 입력':'터치 입력';
+  const pad=inputMode==='dpad',modeButton=$('input-mode'),label=pad?'십자키':'터치';
   modeButton.setAttribute('aria-pressed',String(pad));
-  modeButton.querySelector('span').textContent=window.StackI18n?.translate(label)||label;
+  modeButton.setAttribute('aria-label',label);
+  modeButton.querySelector('span').textContent=label;
   if(typeof window.renderTerrain==='function')window.renderTerrain();
   if(window.syncLargeUI)window.syncLargeUI();
 }
@@ -302,7 +304,7 @@ function refreshDrag(){
   }
   for(const i of dirtyCells){
     const el=cellNodes[i],a=cellAppearance(i,channel);
-    el.className=a.classes;el.style.background=a.bg;el.style.color=a.fg;
+    el.className=a.classes;el.style.backgroundColor=a.bg;el.style.color=a.fg;
     if(el.innerHTML!==a.content)el.innerHTML=a.content;
     el.tabIndex=i===(selected??0)?0:-1;
     el.setAttribute('aria-label',a.label);el.setAttribute('aria-pressed',inputMode==='dpad'&&i===selected);
@@ -315,7 +317,10 @@ function refreshDrag(){
       else for(const token of el.querySelectorAll('[data-clue-token]')){const state=feedback.tokens[Number(token.dataset.clueToken)];token.classList.toggle('clue-done',state==='done');token.classList.toggle('clue-conflict',state==='conflict');}
     }
   }
-  clueNodes.forEach((nodes,index)=>nodes.forEach(el=>el.classList.toggle('active-line',!el.classList.contains('total')&&activeClue(index<N?'row':'col',index%N))));
+  const rowActive=Array.from({length:N},(_,row)=>activeClue('row',row));
+  const colActive=Array.from({length:N},(_,col)=>activeClue('col',col));
+  clueNodes.forEach((nodes,index)=>nodes.forEach(el=>el.classList.toggle('active-line',index<N?rowActive[index]:colActive[index-N])));
+  cellNodes.forEach((el,i)=>el.classList.toggle('cursor-line',rowActive[Math.floor(i/N)]||colActive[i%N]));
   updateProgressPreview(dirtyCells);
   if(typeof window.updateTerrainCells==='function')window.updateTerrainCells(dirtyCells);
   dirtyCells.clear();renderedSelection=selected;
@@ -358,7 +363,10 @@ $('board').addEventListener('pointerdown',e=>{
   const cell=e.target.closest('[data-index]');
   if(!cell||!e.isPrimary||e.button!==0||stroke)return;
   if($('board-viewport')?.classList.contains('pan-mode'))return;
-  if(inputMode==='dpad'){e.preventDefault();setInputMode('touch');return;}
+  if(inputMode==='dpad'){
+    e.preventDefault();setInputMode('touch');
+    if(e.pointerType!=='mouse')return;
+  }
   const hadLine=terrainSelection!==null;terrainSelection=null;
   selected=Number(cell.dataset.index);cancelHint();if(hadLine)render();
   if(tab==='all'){render();return;}
@@ -366,8 +374,7 @@ $('board').addEventListener('pointerdown',e=>{
   const first=cellNodes[0].getBoundingClientRect(),last=cellNodes[N*N-1].getBoundingClientRect();
   const geometry={left:first.left+window.scrollX,top:first.top+window.scrollY,width:last.right-first.left,height:last.bottom-first.top};
   const editor=($('board-viewport')||$('editor-panel')).getBoundingClientRect();
-  const dockTop=document.querySelector('.input-dock')?.getBoundingClientRect().top??innerHeight;
-  Object.assign(geometry,{clipLeft:Math.max(editor.left,first.left),clipRight:Math.min(editor.right,last.right),clipTop:Math.max(editor.top,first.top),clipBottom:Math.min(dockTop,editor.bottom,last.bottom)});
+  Object.assign(geometry,{clipLeft:Math.max(editor.left,first.left,0),clipRight:Math.min(editor.right,last.right,innerWidth),clipTop:Math.max(editor.top,first.top,0),clipBottom:Math.min(editor.bottom,last.bottom,innerHeight)});
   geometry.cellWidth=geometry.width/N;geometry.cellHeight=geometry.height/N;
   $('board').querySelectorAll('.error,.hint-cell').forEach(el=>dirtyCells.add(Number(el.dataset.index)));
   stroke={pointerId:e.pointerId,channel:tab,value:paintValue,last:[e.clientX,e.clientY],spacing:Math.min(geometry.cellWidth,geometry.cellHeight)/3,geometry,visited:new Set(),changes:[]};

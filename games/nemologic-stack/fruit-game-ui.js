@@ -38,9 +38,13 @@
   window.revealBoardCell=()=>{};
   window.revealBoardLine=()=>{};
   let fitFrame=0;
-  const observer=new ResizeObserver(()=>{if(!fitFrame)fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitBoard();});});
+  function scheduleFit(){
+    if(!fitFrame)fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitBoard();});
+  }
+  const observer=new ResizeObserver(scheduleFit);
   frames.forEach(frame=>observer.observe(frame));
   observer.observe($('dpad-area'));
+  window.addEventListener('resize',scheduleFit);
   window.syncLargeUI();
   $('dpad').addEventListener('pointerdown',e=>{if(e.button===0&&!document.querySelector('dialog[open]'))setInputMode('dpad');},{capture:true});
   $('terrain-panel')?.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)setInputMode('touch');});

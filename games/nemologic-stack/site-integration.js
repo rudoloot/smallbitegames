@@ -1,6 +1,33 @@
 (() => {
   'use strict';
-  const version='50a590aefe8b',directory=new URL('.',location.href);
+  const version='portrait-25',directory=new URL('.',location.href);
+  const portrait=document.createElement('script');
+  portrait.src=new URL('portrait-only.js?v='+version,directory).href;
+  document.body.append(portrait);
+  if(document.querySelector('.collection-app')){
+    document.documentElement.style.backgroundColor='#fff';
+    document.body.style.backgroundColor='#fff';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#fff');
+    // The published collection still embeds the shared navigation.
+    const moveHelp=()=>{
+      const help=document.querySelector('.header-actions #help');
+      const actions=document.querySelector('#settings-dialog .settings-actions');
+      if(!help||!actions)return false;
+      const openHelp=help.onclick;
+      const label=()=>window.StackI18n?.language==='en'?'Game help':'게임 도움말';
+      help.classList.remove('nav-icon');
+      help.removeAttribute('aria-label');
+      help.textContent=label();
+      help.onclick=()=>{actions.closest('dialog').close();openHelp?.();};
+      actions.append(help);
+      window.addEventListener('stack-language-change',()=>{help.textContent=label();});
+      return true;
+    };
+    if(!moveHelp()){
+      const observer=new MutationObserver(()=>{if(moveHelp())observer.disconnect();});
+      observer.observe(document.body,{childList:true,subtree:true});
+    }
+  }
   let returnUrl=null;
   try {
     const raw=new URLSearchParams(location.search).get('returnTo');
