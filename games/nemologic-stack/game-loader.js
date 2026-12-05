@@ -41,7 +41,19 @@
     StackPalette.writeMode(document.body.dataset.presentation);
     globalThis.StackPuzzle=puzzle;globalThis.StackLayoutProfile=layoutProfile;globalThis.GIVEN_DATA=[];
     globalThis.MONO_SPEC=spec;
-    globalThis.PicrossCore=MonochromeCore.createCore(spec);
+    const core=MonochromeCore.createCore(spec);
+    globalThis.PicrossCore=core;
+    if(addition&&n===25){
+      const rows=new Map(),columns=new Map();
+      for(const entry of weekly.filter(item=>item.rows.length===n)){
+        const layoutCore=entry===addition?core:MonochromeCore.createCore(StackWeekly.spec(entry));
+        for(const {axis,groups} of layoutCore.clues.flat()){
+          const profile=axis==='row'?rows:columns;
+          profile.set(groups.join(','),groups);
+        }
+      }
+      globalThis.StackLayoutProfile={size:n,rows:[...rows.values()],columns:[...columns.values()]};
+    }
     document.body.classList.add('monochrome-game');
     document.title=`문제 ${puzzle.number} · 노노그램스택`;
     $('board').setAttribute('aria-label',`${n}행 ${n}열 피크로스`);

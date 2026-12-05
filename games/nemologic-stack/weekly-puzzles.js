@@ -9,7 +9,7 @@
     return feed.puzzles.map((p,index)=>{
       if(!p||typeof p.id!=='string'||!/^\d{4}$/.test(p.id)||seen.has(p.id)||p.number!==baseCount+index+1||
         !/^[a-f0-9]{64}$/.test(p.imageSha256)||typeof p.subject!=='string'||!p.subject.trim()||p.subject.length>160||
-        !Array.isArray(p.rows)||![5,10,15,20].includes(p.rows.length)||
+        !Array.isArray(p.rows)||![5,10,15,20,25].includes(p.rows.length)||
         !p.rows.every(r=>typeof r==='string'&&r.length===p.rows.length&&/^[0-3]+$/.test(r))||
         !Array.isArray(p.palette)||p.palette.length!==4||!p.palette.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)))throw Error('Invalid weekly puzzle');
       seen.add(p.id);
