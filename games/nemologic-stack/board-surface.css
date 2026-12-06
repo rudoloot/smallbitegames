@@ -6,7 +6,10 @@
 .stack-board .clue.active-line{background:#fff1c2;border-radius:0}
 .stack-board .clue-slot{background:transparent;padding:0;line-height:1}
 .stack-board .clue.total{font-weight:750}
-.stack-board .clue.clue-done,.stack-board .clue .clue-done{color:#398349}
+.stack-board .clue.clue-done,.stack-board .clue .clue-done{color:#60886a}
+.stack-board .clue .run-tokens .clue-slot{height:calc(var(--clue-step) - var(--clue-column-gap));line-height:calc(var(--clue-step) - var(--clue-column-gap))}
+.stack-board .clue .clue-slot.current-run{isolation:isolate}
+.stack-board .clue-slot.current-run::before{content:'';position:absolute;inset:calc(var(--clue-gap) / -2);background:#edc447;z-index:-1;pointer-events:none}
 .stack-board .clue.clue-conflict,.stack-board .clue .clue-conflict{color:#be453d}
 .stack-board .cell{border:0;border-right:1px solid #cdd2cb;border-bottom:1px solid #cdd2cb;border-radius:0;background:#fffefb;font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
 .stack-board .cell.first-col{border-left:1.5px solid #829183}.stack-board .cell.first-row{border-top:1.5px solid #829183}

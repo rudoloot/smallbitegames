@@ -18,7 +18,8 @@ let inputMode='touch';
 document.body.classList.add('touch-input-mode');
 function setInputMode(mode){
   if(inputMode===mode)return;
-  finishStroke();window.stopStackControls?.();
+  finishStroke();
+  if(mode==='touch')window.stopStackControls?.();
   inputMode=mode;
   document.body.classList.toggle('touch-input-mode',mode==='touch');
   render();
@@ -157,7 +158,7 @@ function render(){
   const lineInfo=['row','col'].map(axis=>Array.from({length:N},(_,line)=>{
     const clue=(channel===null?C.combinedClues:C.clues[channel])[line+(axis==='col'?N:0)],cells=clue.cells,groups=clue.groups,total=clue.maximum??clue.total;
     const values=cells.map(i=>channel===null?(boardState[i].includes(null)?null:C.sum(boardState[i])):boardState[i][channel]);
-    return {groups,total,feedback:ClueFeedback.evaluate(values,groups,total)};
+    return {groups,total,selectedOffset:cells.indexOf(selected),feedback:ClueFeedback.evaluate(values,groups,total)};
   }));
   let html=`<div class="corner picture-preview" style="grid-row:1;grid-column:1"><canvas id="progress-preview" width="${N}" height="${N}" role="img" aria-label="현재 입력한 그림"></canvas></div>`;
   for(let l=0;l<N;l++){
@@ -168,7 +169,7 @@ function render(){
       const classes=active?'active-line':'';
       const tokens=info.groups.map(n=>C.rule==='height-runs-max'&&!C.stackSumRuns&&n===0?'·':n);
       const values=tokens.length||C.omitAllZeros?tokens:[0];
-      const slots=values.map((n,k)=>`<span data-clue-token="${k}" class="clue-slot ${n==='·'?'gap-token':''} clue-${info.feedback.tokens[k]||'pending'}">${n}</span>`).join('');
+      const slots=values.map((n,k)=>`<span data-clue-token="${k}" class="clue-slot ${n==='·'?'gap-token':''} clue-${info.feedback.tokens[k]||'pending'} ${info.feedback.tokenAt[info.selectedOffset]===k?'current-run':''}">${n}</span>`).join('');
       html+=`<div class="clue ${a===0?'left':'top'} ${classes}" data-clue="${a*N+l}" style="${place}" aria-label="${l+1}${a===0?'행':'열'} ${C.rule==='height-runs-max'?'동일 높이 구간':'연속 칸 수'} ${tokens.join(' ')||(C.omitAllZeros?'빈 줄':0)}"><div class="run-tokens">${slots}</div></div>`;
       html+=`<div class="clue total ${a===0?'right':'bottom'} ${classes} clue-${info.feedback.maximum||'pending'}" data-clue="${a*N+l}" style="${totalPlace}" aria-label="${l+1}${a===0?'행':'열'} ${C.rule==='height-runs-max'?'최대 높이':'스택 합'} ${info.total}">${info.total}</div>`;
     }
@@ -217,8 +218,8 @@ function edit(value){
   if(value!==null&&(!Number.isInteger(value)||value<0||value>MAX_STACK))return;
   if(tab==='all'||value==='select'||selected===null||fixed[selected][tab])return;
   const before=boardState[selected][tab];if(before===value){render();return;}
-  recordEdit({channel:tab,changes:[{index:selected,before,after:value}]});
-  boardState[selected][tab]=value;window.StackInputSound?.play(value);errors.clear();cancelHint();save();render();checkWin(history.at(-1));
+  boardState[selected][tab]=value;
+  recordEdit({channel:tab,changes:[{index:selected,before,after:value}]});window.StackInputSound?.play(value);errors.clear();cancelHint();save();render();checkWin(history.at(-1));
 }
 function checkWin(action=null){
   // Only unanswered zero cells may remain; every entered height must be correct.
@@ -238,12 +239,44 @@ function checkWin(action=null){
   window.StackRuntime?.requestCompletionReview?.();
   if(!storageOK)window.StackRuntime?.reportStorageFailure?.();
 }
-function recordEdit(action){history.push(action);redoHistory.length=0;}
+function fillCompletedLines(lines,changes){
+  if(!MONO||!C.stackSumRuns)return;
+  for(const index of lines){
+    const clue=C.clues[0][index],values=clue.cells.map(i=>boardState[i][0]);
+    if(!values.includes(null)||!ClueFeedback.evaluate(values,clue.groups,clue.maximum??clue.total).complete)continue;
+    // Each perpendicular line intersects this candidate line exactly once.
+    // Preview the whole fill before committing any crosses to board or history.
+    const conflict=clue.cells.some(i=>{
+      const cross=C.clues[0][index<N?N+i%N:Math.floor(i/N)];
+      const preview=cross.cells.map(j=>j===i?(boardState[j][0]??0):boardState[j][0]);
+      const feedback=ClueFeedback.evaluate(preview,cross.groups,cross.maximum??cross.total);
+      return feedback.maximum==='conflict'||feedback.tokens.includes('conflict');
+    });
+    if(conflict)continue;
+    for(const i of clue.cells){
+      if(boardState[i][0]!==null)continue;
+      changes?.push({index:i,before:null,after:0});
+      boardState[i][0]=0;
+    }
+  }
+}
+function fillExistingLines(){
+  fillCompletedLines(C.clues[0].keys());
+}
+function recordEdit(action){
+  const lines=new Set();
+  for(const change of action.changes){
+    lines.add(Math.floor(change.index/N));
+    lines.add(N+change.index%N);
+  }
+  fillCompletedLines(lines,action.changes);
+  history.push(action);redoHistory.length=0;
+}
 function replayEdit(forward){
   finishStroke();
   const action=(forward?redoHistory:history).pop();
   if(!action)return;
-  for(const change of action.changes)boardState[change.index][action.channel]=forward?change.after:change.before;
+  for(const change of (forward?action.changes:action.changes.slice().reverse()))boardState[change.index][action.channel]=forward?change.after:change.before;
   (forward?history:redoHistory).push(action);
   selected=action.changes[0].index;tab=action.channel;completed=false;errors.clear();cancelHint();save();render();
   if(forward)checkWin(action);
@@ -314,7 +347,7 @@ function refreshDrag(){
     const clue=C.clues[channel][index],feedback=ClueFeedback.evaluate(clue.cells.map(i=>boardState[i][channel]),clue.groups,clue.maximum??clue.total);
     for(const el of clueNodes[index]){
       if(el.classList.contains('total')){el.classList.toggle('clue-done',feedback.maximum==='done');el.classList.toggle('clue-conflict',feedback.maximum==='conflict');}
-      else for(const token of el.querySelectorAll('[data-clue-token]')){const state=feedback.tokens[Number(token.dataset.clueToken)];token.classList.toggle('clue-done',state==='done');token.classList.toggle('clue-conflict',state==='conflict');}
+      else for(const token of el.querySelectorAll('[data-clue-token]')){const k=Number(token.dataset.clueToken),state=feedback.tokens[k];token.classList.toggle('current-run',feedback.tokenAt[clue.cells.indexOf(selected)]===k);token.classList.toggle('clue-done',state==='done');token.classList.toggle('clue-conflict',state==='conflict');}
     }
   }
   const rowActive=Array.from({length:N},(_,row)=>activeClue('row',row));
@@ -428,18 +461,30 @@ document.querySelectorAll('dialog').forEach(d=>{
     if(beganOutside&&outside(e))d.close();
   });
 });
-$('confirm-reset').onclick=()=>{finishStroke();boardState=fresh();history=[];redoHistory=[];errors.clear();selected=null;tab=0;paintValue=0;completed=false;cancelHint();save();render();$('reset-dialog').close();say('빈 보드에서 시작해요. 같은 값의 구간 합과 최대 높이를 살펴보세요.');};
+$('confirm-reset').onclick=()=>{finishStroke();boardState=fresh();fillExistingLines();history=[];redoHistory=[];errors.clear();selected=null;tab=0;paintValue=0;completed=false;cancelHint();save();render();$('reset-dialog').close();say('빈 보드에서 시작해요. 같은 값의 구간 합과 최대 높이를 살펴보세요.');};
+function wrappedCell(index,direction,stopAtEdge=false){
+  let row=Math.floor(index/N),col=index%N;
+  if(stopAtEdge&&((direction==='up'&&row===0)||(direction==='down'&&row===N-1)||(direction==='left'&&col===0)||(direction==='right'&&col===N-1)))return index;
+  if(direction==='up')row=(row+N-1)%N;
+  if(direction==='down')row=(row+1)%N;
+  if(direction==='left')col=(col+N-1)%N;
+  if(direction==='right')col=(col+1)%N;
+  return row*N+col;
+}
+const heldKeys=new Set();
+document.addEventListener('keyup',e=>heldKeys.delete(e.key));
+window.addEventListener('blur',()=>heldKeys.clear());
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.target.closest('.tabs,#terrain-panel')||e.target.matches('input,select'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();return;}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
     setInputMode('dpad');
-    e.preventDefault();terrainSelection=null;const current=selected??0,row=Math.floor(current/N),col=current%N;
-    selected=e.key==='ArrowUp'?Math.max(0,row-1)*N+col:e.key==='ArrowDown'?Math.min(N-1,row+1)*N+col:e.key==='ArrowLeft'?row*N+Math.max(0,col-1):row*N+Math.min(N-1,col+1);
+    e.preventDefault();terrainSelection=null;
+    selected=wrappedCell(selected??0,e.key.slice(5).toLowerCase(),heldKeys.size>0||Boolean(document.querySelector('#height-picker .held:not(#undo)')));
     cancelHint();render();$('board').querySelector(`[data-index="${selected}"]`).focus({preventScroll:true});if(window.revealBoardCell)window.revealBoardCell(selected);
-  }else if(/^[0-9]$/.test(e.key)&&Number(e.key)<=MAX_STACK){e.preventDefault();choosePaint(Number(e.key));if(inputMode==='dpad')edit(paintValue);}
-  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();choosePaint(null);if(inputMode==='dpad')edit(null);}
+  }else if(/^[0-9]$/.test(e.key)&&Number(e.key)<=MAX_STACK){e.preventDefault();heldKeys.add(e.key);choosePaint(Number(e.key));if(inputMode==='dpad')edit(paintValue);}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();heldKeys.add(e.key);choosePaint(null);if(inputMode==='dpad')edit(null);}
 });
-render();save();
+fillExistingLines();render();save();
 if(!storageOK)say('현재 브라우저에서는 자동 저장이 제한돼요. 이 창을 열어둔 채 플레이해 주세요.',true);

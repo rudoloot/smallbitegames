@@ -13,7 +13,7 @@
   };
   const columnSlots=Math.max(1,...columns.map(groups=>groups.length));
   const puzzleColumnSlots=Math.max(1,...C.clues.flat().filter(clue=>clue.axis==='col').map(clue=>clue.groups.length));
-  const rowClueGap=2.5,columnClueGap=2,paddingX=2,paddingY=2;
+  const rowClueGap=2.5,columnClueGap=3,paddingX=2,paddingY=2;
   const measurements=new Map(),tokenMetrics=new Map();
   function measureToken(number,font){
     const key=`${font}:${number}`;
@@ -44,7 +44,7 @@
   function measureGutters(font){
     if(measurements.has(font))return measurements.get(font);
     const rowExtent=Math.max(0,...rows.map(groups=>packedRowWidth(groups,font)));
-    const columnWidth=Math.max(font,...columns.flatMap(groups=>groups.map(n=>measureToken(n,font)+2)));
+    const columnWidth=Math.max(font,...columns.flatMap(groups=>groups.map(n=>measureToken(n,font)+rowClueGap)));
     metrics.font=`600 ${font}px "Saira Extra Condensed", system-ui`;
     const digits='0123456789'.split('').map(n=>metrics.measureText(n));
     const inkHeight=Math.max(...digits.map(digit=>digit.actualBoundingBoxAscent))+Math.max(...digits.map(digit=>digit.actualBoundingBoxDescent));

@@ -12,7 +12,7 @@
     if(width<=0||height<=0)return;
     const layout=window.getStackBoardLayout(width,height);
     window.stackBoardLayout=layout;
-    for(const [name,value] of Object.entries({'clue-gap':layout.gap,'clue-column-gap':layout.columnGap,'number-size':layout.font,'cell-size':layout.cell,gutter:layout.left,top:layout.top,end:layout.end,bottom:layout.end})){
+    for(const [name,value] of Object.entries({'clue-step':layout.lineHeight,'clue-gap':layout.gap,'clue-column-gap':layout.columnGap,'number-size':layout.font,'cell-size':layout.cell,gutter:layout.left,top:layout.top,end:layout.end,bottom:layout.end})){
       board.style.setProperty('--'+name,value+'px');
     }
     board.style.setProperty('--n',N);
@@ -50,11 +50,11 @@
   $('terrain-panel')?.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)setInputMode('touch');});
   window.stopStackControls=window.installStackDpad({
     dpad:$('dpad'),buttons:[...$('height-picker').querySelectorAll('[data-value],#erase,#undo')],
-    move:direction=>{
+    move:(direction,held)=>{
       setInputMode('dpad');
       finishStroke();terrainSelection=null;
-      const i=selected??0,row=Math.floor(i/N),col=i%N;
-      selected=direction==='up'?Math.max(0,row-1)*N+col:direction==='down'?Math.min(N-1,row+1)*N+col:direction==='left'?row*N+Math.max(0,col-1):row*N+Math.min(N-1,col+1);
+      const i=selected??0;
+      selected=wrappedCell(i,direction,Boolean(held&&held.id!=='undo')||heldKeys.size>0);
       if(selected===i)return false;
       cancelHint();render();window.revealBoardCell(selected);
       return true;

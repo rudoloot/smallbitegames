@@ -50,7 +50,25 @@
     const possible=fits(0,0,0,maximum===0);
     // Feasibility is diagnostic only. An impossible full-line completion must
     // not color unresolved clues: only the two edge scans grade those tokens.
-    const result={tokens,maximum:maximumState,possible};
+    const tokenAt=Array(line.length).fill(null);
+    for(const [range,index] of claimedRuns){
+      if(tokens[index]!=='done')continue;
+      const [start,end]=range.split(':').map(Number);
+      tokenAt.fill(index,start,end);
+    }
+    // Once the entered heights account for every clue sum, a feasible
+    // completion can only assign zero to the remaining cells.
+    const complete=possible&&known.reduce((sum,v)=>sum+v,0)===groups.reduce((sum,v)=>sum+v,0);
+    if(complete){
+      let index=-1;
+      for(let i=0;i<line.length;i++){
+        if(!(line[i]>0))continue;
+        if(line[i]!==line[i-1])index++;
+        tokens[index]='done';
+        tokenAt[i]=index;
+      }
+    }
+    const result={tokens,maximum:maximumState,possible,complete,tokenAt};
     if(cache.size>1600)cache.clear();cache.set(key,result);return result;
   }
   const api={evaluate};if(typeof module!=='undefined')module.exports=api;root.ClueFeedback=api;

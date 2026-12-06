@@ -147,7 +147,7 @@ window.installStackDpad=({dpad,buttons,move,apply,choose=()=>{}})=>{
     if(e.key==='Enter'||e.key===' ')pointerClicks.delete(e.target.closest('button'));
   }
   let directionPointer=null,actionPointer=null,held=null,timer=0,repeatDelay=0,direction='';
-  function step(value=direction){if(!value||document.querySelector('dialog[open]'))return;const moved=move(value);if(held!==null&&moved!==false)apply(held);}
+  function step(value=direction){if(!value||document.querySelector('dialog[open]'))return;const moved=move(value,held);if(held!==null&&moved!==false)apply(held);}
   function setDirection(value){
     if(value===direction)return;
     direction=value;
